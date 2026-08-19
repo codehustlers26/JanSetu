@@ -2,38 +2,24 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="JanSetu - Multilingual Civic Grievance Reporting">
 
     <title>JanSetu | Report Civic Issue</title>
 
+    <link rel="stylesheet" href="report.css">
+
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
-    <!-- Font Awesome -->
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    >
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="report.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
 
 </head>
 
@@ -41,912 +27,307 @@
 <body>
 
 
-<!-- ==================================================
-     TOP NAVBAR
-================================================== -->
+<!-- =====================================================
+     BACKGROUND DECORATION
+===================================================== -->
 
-<header class="report-navbar">
+<div class="background-decoration decoration-one"></div>
 
-    <div class="brand">
+<div class="background-decoration decoration-two"></div>
 
-        <div class="brand-icon">
-            <i class="fa-solid fa-city"></i>
-        </div>
+<div class="background-decoration decoration-three"></div>
 
-        <div>
 
-            <h2>
-                Civic<span>Lens</span>
-            </h2>
 
-            <p>
-                Citizen Portal
-            </p>
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<header class="navbar">
+
+    <div class="navbar-inner">
+
+
+        <!-- LOGO -->
+
+        <a href="index.html"
+           class="brand">
+
+            <div class="brand-logo">
+
+                <span>JS</span>
+
+            </div>
+
+            <div class="brand-text">
+
+                <h2>JanSetu</h2>
+
+                <span data-i18n="citizenFirst">
+                    Citizen First
+                </span>
+
+            </div>
+
+        </a>
+
+
+
+        <!-- NAV RIGHT -->
+
+        <div class="nav-actions">
+
+
+            <!-- SECURE -->
+
+            <div class="secure-badge">
+
+                <span class="secure-icon">
+                    🔒
+                </span>
+
+                <span data-i18n="secure">
+                    Your report is secure
+                </span>
+
+            </div>
+
+
+
+            <!-- LANGUAGE -->
+
+            <div class="language-wrapper">
+
+                <span class="language-symbol">
+                    🌐
+                </span>
+
+                <select id="languageSelector"
+                        aria-label="Select language">
+
+                    <option value="en">
+                        English
+                    </option>
+
+                    <option value="hi">
+                        हिन्दी
+                    </option>
+
+                    <option value="or">
+                        ଓଡ଼ିଆ
+                    </option>
+
+                    <option value="bn">
+                        বাংলা
+                    </option>
+
+                    <option value="te">
+                        తెలుగు
+                    </option>
+
+                    <option value="ta">
+                        தமிழ்
+                    </option>
+
+                    <option value="mr">
+                        मराठी
+                    </option>
+
+                    <option value="gu">
+                        ગુજરાતી
+                    </option>
+
+                    <option value="kn">
+                        ಕನ್ನಡ
+                    </option>
+
+                    <option value="ml">
+                        മലയാളം
+                    </option>
+
+                    <option value="pa">
+                        ਪੰਜਾਬੀ
+                    </option>
+
+                </select>
+
+            </div>
+
+
+
+            <!-- DASHBOARD -->
+
+            <a href="dashboard.html"
+               class="dashboard-btn">
+
+                <span>←</span>
+
+                <span data-i18n="dashboard">
+                    Dashboard
+                </span>
+
+            </a>
 
         </div>
 
     </div>
-
-
-    <div class="navbar-center">
-
-        <span>
-            <i class="fa-solid fa-shield-halved"></i>
-
-            Your report is secure
-        </span>
-
-    </div>
-
-
-    <a
-        href="dashboard.html"
-        class="back-dashboard"
-    >
-
-        <i class="fa-solid fa-arrow-left"></i>
-
-        Dashboard
-
-    </a>
 
 </header>
 
 
 
-<!-- ==================================================
-     PAGE
-================================================== -->
+<!-- =====================================================
+     MAIN
+===================================================== -->
 
-<main class="report-page">
+<main class="main-container">
 
 
-    <!-- PAGE HEADER -->
+    <!-- =================================================
+         TOP INFORMATION
+    ================================================== -->
 
-    <section class="page-header">
+    <div class="top-info">
 
         <div>
 
-            <span class="eyebrow">
-                CIVIC GRIEVANCE
-            </span>
+            <div class="page-label">
 
-            <h1>
-                Report a civic issue
-            </h1>
+                <span class="label-dot"></span>
 
-            <p>
-                Help improve your community by reporting
-                problems around you.
-            </p>
-
-        </div>
-
-
-        <div class="privacy-note">
-
-            <i class="fa-solid fa-lock"></i>
-
-            <div>
-
-                <strong>
-                    Privacy protected
-                </strong>
-
-                <span>
-                    Your personal information is never
-                    publicly displayed.
+                <span data-i18n="reportIssue">
+                    Report Civic Issue
                 </span>
 
             </div>
 
+            <h1 data-i18n="pageTitle">
+                Help improve your community
+            </h1>
+
+            <p data-i18n="pageSubtitle">
+                Tell us about a civic problem and help your
+                local administration make your community better.
+            </p>
+
         </div>
 
-    </section>
+    </div>
 
 
 
-    <!-- ==================================================
-         PROGRESS
+    <!-- =================================================
+         STEPPER
     ================================================== -->
 
-    <section class="stepper">
+    <div class="stepper-container">
 
-        <div
-            class="step active"
-            data-step="1"
-        >
+        <div class="stepper-line"></div>
 
-            <div class="step-number">
+
+        <!-- STEP 1 -->
+
+        <div class="step active">
+
+            <div class="step-circle">
                 1
             </div>
 
-            <span>
+            <span data-i18n="describe">
                 Describe
             </span>
 
         </div>
 
 
-        <div class="step-line"></div>
+        <!-- STEP 2 -->
 
+        <div class="step">
 
-        <div
-            class="step"
-            data-step="2"
-        >
-
-            <div class="step-number">
+            <div class="step-circle">
                 2
             </div>
 
-            <span>
+            <span data-i18n="evidence">
                 Evidence
             </span>
 
         </div>
 
 
-        <div class="step-line"></div>
+        <!-- STEP 3 -->
 
+        <div class="step">
 
-        <div
-            class="step"
-            data-step="3"
-        >
-
-            <div class="step-number">
+            <div class="step-circle">
                 3
             </div>
 
-            <span>
+            <span data-i18n="location">
                 Location
             </span>
 
         </div>
 
 
-        <div class="step-line"></div>
+        <!-- STEP 4 -->
 
+        <div class="step">
 
-        <div
-            class="step"
-            data-step="4"
-        >
-
-            <div class="step-number">
+            <div class="step-circle">
                 4
             </div>
 
-            <span>
+            <span data-i18n="aiAnalysis">
                 AI Analysis
             </span>
 
         </div>
 
 
-        <div class="step-line"></div>
+        <!-- STEP 5 -->
 
+        <div class="step">
 
-        <div
-            class="step"
-            data-step="5"
-        >
-
-            <div class="step-number">
+            <div class="step-circle">
                 5
             </div>
 
-            <span>
+            <span data-i18n="review">
                 Review
             </span>
 
         </div>
 
-    </section>
+    </div>
 
 
 
-    <!-- ==================================================
+    <!-- =================================================
          REPORT CARD
     ================================================== -->
 
-    <section class="report-container">
+    <section class="report-card">
 
 
-        <!-- =========================
-             STEP 1
-        ========================== -->
+        <!-- CARD HEADER -->
 
-        <div
-            class="form-step active"
-            id="step1"
-        >
+        <div class="card-header">
 
-            <div class="form-heading">
-
-                <div class="heading-icon blue">
-                    <i class="fa-solid fa-message"></i>
-                </div>
-
-                <div>
-
-                    <h2>
-                        What is the problem?
-                    </h2>
-
-                    <p>
-                        Describe the issue in your own words.
-                        You can write in your preferred language.
-                    </p>
-
-                </div>
-
+            <div class="header-icon">
+                💬
             </div>
 
+            <div>
 
-            <!-- CATEGORY -->
-
-            <div class="field">
-
-                <label>
-                    Issue category
-                    <span>*</span>
-                </label>
-
-
-                <div class="category-grid">
-
-
-                    <button
-                        type="button"
-                        class="category-card"
-                        data-category="Roads"
-                    >
-
-                        <i class="fa-solid fa-road"></i>
-
-                        <span>
-                            Roads
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="category-card"
-                        data-category="Water"
-                    >
-
-                        <i class="fa-solid fa-droplet"></i>
-
-                        <span>
-                            Water
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="category-card"
-                        data-category="Waste"
-                    >
-
-                        <i class="fa-solid fa-trash-can"></i>
-
-                        <span>
-                            Waste
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="category-card"
-                        data-category="Street Lights"
-                    >
-
-                        <i class="fa-solid fa-lightbulb"></i>
-
-                        <span>
-                            Street Lights
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="category-card"
-                        data-category="Drainage"
-                    >
-
-                        <i class="fa-solid fa-water"></i>
-
-                        <span>
-                            Drainage
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="category-card"
-                        data-category="Other"
-                    >
-
-                        <i class="fa-solid fa-ellipsis"></i>
-
-                        <span>
-                            Other
-                        </span>
-
-                    </button>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- DESCRIPTION -->
-
-            <div class="field">
-
-                <div class="label-row">
-
-                    <label>
-                        Describe the issue
-                        <span>*</span>
-                    </label>
-
-                    <span id="charCount">
-                        0 / 500
-                    </span>
-
-                </div>
-
-
-                <div class="textarea-wrapper">
-
-                    <textarea
-                        id="issueDescription"
-                        maxlength="500"
-                        placeholder="Example: There is a large pothole near the main entrance of Unit 4 Market. It becomes difficult for vehicles and pedestrians to pass safely during rain..."
-                    ></textarea>
-
-
-                    <button
-                        type="button"
-                        class="voice-btn"
-                        id="voiceBtn"
-                    >
-
-                        <i class="fa-solid fa-microphone"></i>
-
-                        <span>
-                            Voice
-                        </span>
-
-                    </button>
-
-                </div>
-
-
-                <div class="language-hint">
-
-                    <i class="fa-solid fa-language"></i>
-
-                    Supports multiple Indian languages
-
-                </div>
-
-            </div>
-
-
-            <!-- NEXT -->
-
-            <div class="form-actions">
-
-                <span class="required-note">
-                    * Required fields
-                </span>
-
-                <button
-                    class="next-btn"
-                    data-next="2"
-                >
-
-                    Continue
-
-                    <i class="fa-solid fa-arrow-right"></i>
-
-                </button>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =========================
-             STEP 2
-        ========================== -->
-
-        <div
-            class="form-step"
-            id="step2"
-        >
-
-            <div class="form-heading">
-
-                <div class="heading-icon purple">
-
-                    <i class="fa-solid fa-camera"></i>
-
-                </div>
-
-                <div>
-
-                    <h2>
-                        Add evidence
-                    </h2>
-
-                    <p>
-                        Photos, videos or audio help authorities
-                        understand and verify the issue.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- UPLOAD -->
-
-            <div
-                class="upload-area"
-                id="uploadArea"
-            >
-
-                <input
-                    type="file"
-                    id="fileInput"
-                    accept="image/*,video/*,.mp3,.wav"
-                    hidden
-                >
-
-
-                <div class="upload-icon">
-
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-
-                </div>
-
-
-                <h3>
-                    Upload evidence
-                </h3>
-
-                <p>
-                    Drag & drop or click to browse
-                </p>
-
-                <span>
-                    JPG, PNG, MP4, MP3 · Max 10 MB
-                </span>
-
-
-                <button
-                    type="button"
-                    id="browseBtn"
-                    class="browse-btn"
-                >
-
-                    Choose File
-
-                </button>
-
-            </div>
-
-
-            <!-- FILE PREVIEW -->
-
-            <div
-                class="file-preview"
-                id="filePreview"
-            >
-
-            </div>
-
-
-            <!-- EVIDENCE NOTE -->
-
-            <div class="evidence-tip">
-
-                <div class="tip-icon">
-                    <i class="fa-solid fa-lightbulb"></i>
-                </div>
-
-                <div>
-
-                    <strong>
-                        Evidence matters
-                    </strong>
-
-                    <p>
-                        Clear photos showing the exact problem
-                        can help our system verify the issue faster.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="form-actions">
-
-                <button
-                    class="back-btn"
-                    data-back="1"
-                >
-
-                    <i class="fa-solid fa-arrow-left"></i>
-
-                    Back
-
-                </button>
-
-
-                <button
-                    class="next-btn"
-                    data-next="3"
-                >
-
-                    Continue
-
-                    <i class="fa-solid fa-arrow-right"></i>
-
-                </button>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =========================
-             STEP 3
-        ========================== -->
-
-        <div
-            class="form-step"
-            id="step3"
-        >
-
-            <div class="form-heading">
-
-                <div class="heading-icon green">
-
-                    <i class="fa-solid fa-location-dot"></i>
-
-                </div>
-
-                <div>
-
-                    <h2>
-                        Where is the issue?
-                    </h2>
-
-                    <p>
-                        Location helps us route your report
-                        to the correct local authority.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="location-box">
-
-                <div class="map-placeholder">
-
-                    <div class="map-grid"></div>
-
-
-                    <div class="map-pin">
-
-                        <i class="fa-solid fa-location-dot"></i>
-
-                    </div>
-
-
-                    <div class="map-label">
-
-                        <i class="fa-solid fa-location-crosshairs"></i>
-
-                        Location detected
-
-                    </div>
-
-                </div>
-
-
-                <div class="location-details">
-
-                    <span>
-                        DETECTED LOCATION
-                    </span>
-
-                    <h3>
-                        Bhubaneswar, Odisha
-                    </h3>
-
-                    <p>
-                        Near Unit 4 Market · Ward 32
-                    </p>
-
-
-                    <button
-                        class="location-btn"
-                        id="locationBtn"
-                    >
-
-                        <i class="fa-solid fa-crosshairs"></i>
-
-                        Detect my location
-
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <div class="manual-location">
-
-                <label>
-                    Or enter location manually
-                </label>
-
-                <div class="input-icon">
-
-                    <i class="fa-solid fa-magnifying-glass"></i>
-
-                    <input
-                        type="text"
-                        placeholder="Search street, landmark or area..."
-                    >
-
-                </div>
-
-            </div>
-
-
-            <div class="form-actions">
-
-                <button
-                    class="back-btn"
-                    data-back="2"
-                >
-
-                    <i class="fa-solid fa-arrow-left"></i>
-
-                    Back
-
-                </button>
-
-
-                <button
-                    class="next-btn"
-                    data-next="4"
-                >
-
-                    Analyze Issue
-
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-
-                </button>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =========================
-             STEP 4 AI
-        ========================== -->
-
-        <div
-            class="form-step"
-            id="step4"
-        >
-
-            <div class="ai-analysis">
-
-                <div class="ai-animation">
-
-                    <div class="ai-ring ring-one"></div>
-
-                    <div class="ai-ring ring-two"></div>
-
-                    <div class="ai-core">
-
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-
-                    </div>
-
-                </div>
-
-
-                <span class="ai-label">
-                    CIVICLENS AI
-                </span>
-
-                <h2>
-                    Analyzing your report
+                <h2 data-i18n="problemTitle">
+                    What is the problem?
                 </h2>
 
-                <p>
-                    Our system is checking the issue category,
-                    evidence and nearby reports.
+                <p data-i18n="problemDescription">
+                    Describe the issue in your own words.
+                    You can write in your preferred language.
                 </p>
-
-
-                <div class="analysis-progress">
-
-                    <div
-                        class="analysis-progress-bar"
-                        id="analysisProgress"
-                    ></div>
-
-                </div>
-
-
-                <div class="analysis-status">
-
-                    <span id="analysisStatus">
-                        Reading your description...
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- AI RESULT -->
-
-            <div
-                class="ai-result"
-                id="aiResult"
-            >
-
-                <div class="result-header">
-
-                    <div class="success-icon">
-
-                        <i class="fa-solid fa-check"></i>
-
-                    </div>
-
-                    <div>
-
-                        <span>
-                            AI ANALYSIS COMPLETE
-                        </span>
-
-                        <h3>
-                            We identified your issue
-                        </h3>
-
-                    </div>
-
-                </div>
-
-
-                <div class="result-grid">
-
-                    <div class="result-item">
-
-                        <span>
-                            CATEGORY
-                        </span>
-
-                        <strong id="resultCategory">
-                            Road Damage
-                        </strong>
-
-                    </div>
-
-
-                    <div class="result-item">
-
-                        <span>
-                            CONFIDENCE
-                        </span>
-
-                        <strong class="confidence">
-                            94%
-                        </strong>
-
-                    </div>
-
-
-                    <div class="result-item">
-
-                        <span>
-                            PRIORITY
-                        </span>
-
-                        <strong class="priority-high">
-                            High
-                        </strong>
-
-                    </div>
-
-
-                    <div class="result-item">
-
-                        <span>
-                            RESPONSIBLE UNIT
-                        </span>
-
-                        <strong>
-                            Roads & Infrastructure
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <div class="ai-explanation">
-
-                    <i class="fa-solid fa-circle-info"></i>
-
-                    <p>
-                        Based on your description and evidence,
-                        this appears to be a road infrastructure
-                        issue. It will be routed to the appropriate
-                        local department.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="form-actions">
-
-                <button
-                    class="back-btn"
-                    data-back="3"
-                >
-
-                    <i class="fa-solid fa-arrow-left"></i>
-
-                    Back
-
-                </button>
-
-
-                <button
-                    class="next-btn"
-                    data-next="5"
-                    id="reviewBtn"
-                >
-
-                    Check Similar Reports
-
-                    <i class="fa-solid fa-magnifying-glass"></i>
-
-                </button>
 
             </div>
 
@@ -954,305 +335,129 @@
 
 
 
-        <!-- =========================
-             STEP 5 REVIEW
-        ========================== -->
+        <!-- =================================================
+             CATEGORY
+        ================================================== -->
 
-        <div
-            class="form-step"
-            id="step5"
-        >
+        <div class="form-section">
 
-            <div class="form-heading">
+            <div class="section-title">
 
-                <div class="heading-icon orange">
-
-                    <i class="fa-solid fa-layer-group"></i>
-
-                </div>
-
-                <div>
-
-                    <h2>
-                        Check before submitting
-                    </h2>
-
-                    <p>
-                        We found reports that may describe
-                        the same issue.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- DUPLICATE ALERT -->
-
-            <div class="duplicate-alert">
-
-                <div class="duplicate-icon">
-
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-
-                </div>
-
-                <div>
-
-                    <strong>
-                        17 citizens may have reported
-                        this issue already
-                    </strong>
-
-                    <p>
-                        Joining an existing report can reduce
-                        duplicate complaints and strengthen
-                        the community's evidence.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- EXISTING REPORT -->
-
-            <div class="existing-report">
-
-                <div class="existing-image">
-
-                    <i class="fa-solid fa-road"></i>
-
-                </div>
-
-
-                <div class="existing-content">
-
-                    <div class="existing-top">
-
-                        <span>
-                            CIVIC ISSUE #CL-20481
-                        </span>
-
-                        <strong>
-                            17 supporters
-                        </strong>
-
-                    </div>
-
-                    <h3>
-                        Large pothole near Unit 4 Market
-                    </h3>
-
-                    <p>
-
-                        <i class="fa-solid fa-location-dot"></i>
-
-                        Ward 32 · 120m from your location
-
-                    </p>
-
-
-                    <div class="existing-progress">
-
-                        <div>
-
-                            <span>
-                                In Progress
-                            </span>
-
-                            <strong>
-                                65%
-                            </strong>
-
-                        </div>
-
-                        <div class="progress-track">
-
-                            <div></div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="duplicate-choice">
-
-                <p>
-                    What would you like to do?
-                </p>
-
-
-                <button
-                    class="choice-btn join"
-                    id="joinReport"
-                >
-
-                    <div>
-
-                        <i class="fa-solid fa-users"></i>
-
-                    </div>
-
-                    <span>
-
-                        <strong>
-                            Support existing report
-                        </strong>
-
-                        <small>
-                            Add your evidence and voice
-                            to the existing issue.
-                        </small>
-
-                    </span>
-
-                    <i class="fa-solid fa-arrow-right"></i>
-
-                </button>
-
-
-                <button
-                    class="choice-btn new"
-                    id="newReport"
-                >
-
-                    <div>
-
-                        <i class="fa-solid fa-file-circle-plus"></i>
-
-                    </div>
-
-                    <span>
-
-                        <strong>
-                            Create a new report
-                        </strong>
-
-                        <small>
-                            Continue if this is a different
-                            or separate issue.
-                        </small>
-
-                    </span>
-
-                    <i class="fa-solid fa-arrow-right"></i>
-
-                </button>
-
-            </div>
-
-
-            <div class="form-actions">
-
-                <button
-                    class="back-btn"
-                    data-back="4"
-                >
-
-                    <i class="fa-solid fa-arrow-left"></i>
-
-                    Back
-
-                </button>
-
-
-                <button
-                    class="submit-btn"
-                    id="submitReport"
-                >
-
-                    Submit Report
-
-                    <i class="fa-solid fa-paper-plane"></i>
-
-                </button>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =========================
-             SUCCESS
-        ========================== -->
-
-        <div
-            class="success-screen"
-            id="successScreen"
-        >
-
-            <div class="success-animation">
-
-                <div class="success-circle">
-
-                    <i class="fa-solid fa-check"></i>
-
-                </div>
-
-            </div>
-
-
-            <span class="success-label">
-                REPORT SUBMITTED
-            </span>
-
-            <h2>
-                Your voice has been heard.
-            </h2>
-
-            <p>
-                Your grievance has been registered and
-                routed to the responsible department.
-            </p>
-
-
-            <div class="tracking-card">
-
-                <span>
-                    YOUR TRACKING ID
+                <span data-i18n="issueCategory">
+                    Issue category
                 </span>
 
-                <strong>
-                    CL-2026-004821
-                </strong>
-
-                <button id="copyId">
-
-                    <i class="fa-regular fa-copy"></i>
-
-                    Copy ID
-
-                </button>
+                <span class="required">*</span>
 
             </div>
 
 
-            <div class="success-actions">
-
-                <a
-                    href="dashboard.html"
-                    class="dashboard-btn"
-                >
-
-                    Go to Dashboard
-
-                    <i class="fa-solid fa-arrow-right"></i>
-
-                </a>
+            <div class="category-grid">
 
 
-                <button
-                    class="another-btn"
-                    id="anotherReport"
-                >
+                <!-- HEALTH -->
 
-                    Report another issue
+                <button class="category-card"
+                        type="button"
+                        data-category="health">
+
+                    <div class="category-icon health-icon">
+                        🏥
+                    </div>
+
+                    <span data-i18n="health">
+                        Health
+                    </span>
+
+                </button>
+
+
+
+                <!-- WATER -->
+
+                <button class="category-card"
+                        type="button"
+                        data-category="water">
+
+                    <div class="category-icon water-icon">
+                        💧
+                    </div>
+
+                    <span data-i18n="water">
+                        Water
+                    </span>
+
+                </button>
+
+
+
+                <!-- WASTE -->
+
+                <button class="category-card"
+                        type="button"
+                        data-category="waste">
+
+                    <div class="category-icon waste-icon">
+                        🗑️
+                    </div>
+
+                    <span data-i18n="waste">
+                        Waste
+                    </span>
+
+                </button>
+
+
+
+                <!-- STREET LIGHT -->
+
+                <button class="category-card"
+                        type="button"
+                        data-category="street">
+
+                    <div class="category-icon light-icon">
+                        💡
+                    </div>
+
+                    <span data-i18n="streetLights">
+                        Street Lights
+                    </span>
+
+                </button>
+
+
+
+                <!-- DRAINAGE -->
+
+                <button class="category-card"
+                        type="button"
+                        data-category="drainage">
+
+                    <div class="category-icon drainage-icon">
+                        ≋
+                    </div>
+
+                    <span data-i18n="drainage">
+                        Drainage
+                    </span>
+
+                </button>
+
+
+
+                <!-- OTHER -->
+
+                <button class="category-card"
+                        type="button"
+                        data-category="other">
+
+                    <div class="category-icon other-icon">
+                        •••
+                    </div>
+
+                    <span data-i18n="other">
+                        Other
+                    </span>
 
                 </button>
 
@@ -1260,41 +465,298 @@
 
         </div>
 
+
+
+        <!-- =================================================
+             DESCRIPTION
+        ================================================== -->
+
+        <div class="form-section">
+
+
+            <div class="section-title">
+
+                <span data-i18n="describeIssue">
+                    Describe the issue
+                </span>
+
+                <span class="required">*</span>
+
+            </div>
+
+
+            <div class="textarea-wrapper">
+
+                <textarea
+                    id="issueDescription"
+                    maxlength="500"
+                    data-placeholder="descriptionPlaceholder"
+                    placeholder="Example: There is a large pothole near the main entrance of Unit 4 Market..."
+                ></textarea>
+
+
+                <!-- VOICE -->
+
+                <button type="button"
+                        id="voiceButton"
+                        class="voice-btn">
+
+                    <span class="voice-icon">
+                        🎙
+                    </span>
+
+                    <span data-i18n="voice">
+                        Voice
+                    </span>
+
+                </button>
+
+            </div>
+
+
+
+            <!-- COUNTER -->
+
+            <div class="textarea-footer">
+
+                <div class="language-support">
+
+                    <span>🌐</span>
+
+                    <span data-i18n="languageSupport">
+                        Supports multiple Indian languages
+                    </span>
+
+                </div>
+
+
+                <div class="character-counter">
+
+                    <span id="characterCount">
+                        0
+                    </span>
+
+                    /500
+
+                </div>
+
+            </div>
+
+
+
+            <!-- AI INFO -->
+
+            <div class="ai-info">
+
+                <div class="ai-info-icon">
+                    ✨
+                </div>
+
+                <div>
+
+                    <strong data-i18n="aiTitle">
+                        AI-powered assistance
+                    </strong>
+
+                    <p data-i18n="aiDescription">
+                        JanSetu AI will analyze your description,
+                        identify the issue type, detect similar
+                        complaints and suggest the appropriate
+                        department.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             PRIVACY MESSAGE
+        ================================================== -->
+
+        <div class="privacy-message">
+
+            <div class="privacy-icon">
+                🛡️
+            </div>
+
+            <div>
+
+                <strong data-i18n="privacyTitle">
+                    Your privacy matters
+                </strong>
+
+                <p data-i18n="privacyDescription">
+                    Your personal information will only be used
+                    for resolving this civic issue.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             SUCCESS MESSAGE
+        ================================================== -->
+
+        <div id="successMessage"
+             class="success-message">
+
+            <span>✓</span>
+
+            <span data-i18n="saved">
+                Your report has been saved successfully.
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             BOTTOM ACTION
+        ================================================== -->
+
+        <div class="card-footer">
+
+            <div class="required-note">
+
+                <span class="required">*</span>
+
+                <span data-i18n="requiredFields">
+                    Required fields
+                </span>
+
+            </div>
+
+
+            <button id="continueButton"
+                    class="continue-btn"
+                    type="button"
+                    disabled>
+
+                <span data-i18n="continue">
+                    Continue
+                </span>
+
+                <span class="arrow">
+                    →
+                </span>
+
+            </button>
+
+        </div>
 
     </section>
 
 
 
-    <!-- BOTTOM TRUST -->
+    <!-- =================================================
+         TRUST FEATURES
+    ================================================== -->
 
-    <div class="trust-row">
+    <div class="trust-grid">
 
-        <span>
-            <i class="fa-solid fa-lock"></i>
-            Privacy protected
-        </span>
 
-        <span>
-            <i class="fa-solid fa-database"></i>
-            Evidence preserved
-        </span>
+        <div class="trust-item">
 
-        <span>
-            <i class="fa-solid fa-route"></i>
-            Smart routing
-        </span>
+            <div class="trust-icon">
+                🔐
+            </div>
 
-        <span>
-            <i class="fa-solid fa-eye"></i>
-            Transparent tracking
-        </span>
+            <div>
+
+                <strong data-i18n="privacy">
+                    Privacy protected
+                </strong>
+
+                <span data-i18n="privacySmall">
+                    Your data stays protected
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="trust-item">
+
+            <div class="trust-icon">
+                📁
+            </div>
+
+            <div>
+
+                <strong data-i18n="evidenceSafe">
+                    Evidence preserved
+                </strong>
+
+                <span data-i18n="evidenceSmall">
+                    Original evidence remains safe
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="trust-item">
+
+            <div class="trust-icon">
+                🧠
+            </div>
+
+            <div>
+
+                <strong data-i18n="smartRouting">
+                    Smart routing
+                </strong>
+
+                <span data-i18n="routingSmall">
+                    AI suggests the right department
+                </span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="trust-item">
+
+            <div class="trust-icon">
+                👁️
+            </div>
+
+            <div>
+
+                <strong data-i18n="transparent">
+                    Transparent tracking
+                </strong>
+
+                <span data-i18n="transparentSmall">
+                    Track your issue status
+                </span>
+
+            </div>
+
+        </div>
 
     </div>
-
 
 </main>
 
 
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
 
 <script src="report.js"></script>
 
