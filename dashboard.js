@@ -1,257 +1,686 @@
 /* =========================================
+   JANSETU CITIZEN DASHBOARD JS
+========================================= */
+
+
+/* =========================================
+   USER DATA
+========================================= */
+
+const userEmail =
+    localStorage.getItem("userEmail");
+
+
+if (userEmail) {
+
+    const profileEmail =
+        document.getElementById("profileEmail");
+
+    if (profileEmail) {
+
+        profileEmail.textContent =
+            userEmail;
+
+    }
+
+}
+
+
+/* =========================================
    SIDEBAR
 ========================================= */
 
-const menuBtn = document.getElementById("menuBtn");
-const sidebar = document.getElementById("sidebar");
+function toggleSidebar() {
 
-menuBtn.addEventListener("click", () => {
+    const sidebar =
+        document.getElementById("sidebar");
+
+    const overlay =
+        document.getElementById("sidebarOverlay");
+
 
     sidebar.classList.toggle("open");
 
-});
+    overlay.classList.toggle("active");
+
+}
+
+
+function closeSidebar() {
+
+    const sidebar =
+        document.getElementById("sidebar");
+
+    const overlay =
+        document.getElementById("sidebarOverlay");
+
+
+    sidebar.classList.remove("open");
+
+    overlay.classList.remove("active");
+
+}
 
 
 /* =========================================
-   CLOSE SIDEBAR WHEN CLICKING OUTSIDE
+   PROFILE MENU
 ========================================= */
 
-document.addEventListener("click", (event) => {
+function toggleProfileMenu() {
 
-    if (
-        window.innerWidth <= 800 &&
-        sidebar.classList.contains("open") &&
-        !sidebar.contains(event.target) &&
-        !menuBtn.contains(event.target)
-    ) {
+    const menu =
+        document.getElementById("profileMenu");
 
-        sidebar.classList.remove("open");
+
+    menu.classList.toggle("active");
+
+}
+
+
+/* Close profile menu when clicking elsewhere */
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        const profile =
+            document.querySelector(".user-profile");
+
+        const menu =
+            document.getElementById("profileMenu");
+
+
+        if (
+            menu &&
+            profile &&
+            !profile.contains(event.target) &&
+            !menu.contains(event.target)
+        ) {
+
+            menu.classList.remove("active");
+
+        }
 
     }
-
-});
-
-
-/* =========================================
-   NAVIGATION ACTIVE STATE
-========================================= */
-
-const navLinks = document.querySelectorAll(".nav-link");
-
-navLinks.forEach(link => {
-
-    link.addEventListener("click", function(e) {
-
-        e.preventDefault();
-
-        navLinks.forEach(item => {
-            item.classList.remove("active");
-        });
-
-        this.classList.add("active");
-
-    });
-
-});
-
-
-/* =========================================
-   STATISTICS COUNTER ANIMATION
-========================================= */
-
-const counters = document.querySelectorAll(".counter");
-
-const observer = new IntersectionObserver(
-
-    entries => {
-
-        entries.forEach(entry => {
-
-            if (entry.isIntersecting) {
-
-                const counter = entry.target;
-
-                const target =
-                    Number(counter.dataset.target);
-
-                let current = 0;
-
-                const increment =
-                    Math.max(1, Math.ceil(target / 30));
-
-                const updateCounter = () => {
-
-                    current += increment;
-
-                    if (current >= target) {
-
-                        counter.textContent = target;
-
-                    } else {
-
-                        counter.textContent = current;
-
-                        requestAnimationFrame(
-                            updateCounter
-                        );
-
-                    }
-
-                };
-
-                updateCounter();
-
-                observer.unobserve(counter);
-
-            }
-
-        });
-
-    },
-
-    {
-        threshold: 0.5
-    }
-
 );
-
-counters.forEach(counter => {
-    observer.observe(counter);
-});
 
 
 /* =========================================
    NOTIFICATIONS
 ========================================= */
 
-const notificationBtn =
-    document.getElementById("notificationBtn");
+function toggleNotifications() {
 
-const notificationPanel =
-    document.getElementById("notificationPanel");
+    showSection("notifications");
 
-const closeNotifications =
-    document.getElementById("closeNotifications");
+}
 
 
-notificationBtn.addEventListener("click", () => {
+/* =========================================
+   SECTION NAVIGATION
+========================================= */
 
-    notificationPanel.classList.toggle("show");
+function showSection(
+    sectionName,
+    clickedLink = null
+) {
 
-});
+    const overview =
+        document.getElementById("overview");
+
+    const reports =
+        document.getElementById("allReports");
+
+    const notifications =
+        document.getElementById("notifications");
 
 
-closeNotifications.addEventListener("click", () => {
+    /*
+       Hide dashboard sections
+    */
 
-    notificationPanel.classList.remove("show");
+    if (overview) {
 
-});
-
-
-document.addEventListener("click", (event) => {
-
-    if (
-        !notificationPanel.contains(event.target) &&
-        !notificationBtn.contains(event.target)
-    ) {
-
-        notificationPanel.classList.remove("show");
+        overview.style.display =
+            "none";
 
     }
 
-});
+
+    if (reports) {
+
+        reports.style.display =
+            "none";
+
+    }
 
 
-/* =========================================
-   REPORT BUTTON
-========================================= */
+    if (notifications) {
 
-const reportButtons =
-    document.querySelectorAll(".report-btn");
+        notifications.style.display =
+            "none";
 
-reportButtons.forEach(button => {
+    }
 
-    button.addEventListener("click", () => {
 
-        alert(
-            "Report Issue page will open here."
+    /*
+       Show selected section
+    */
+
+    if (sectionName === "overview") {
+
+        if (overview) {
+
+            overview.style.display =
+                "block";
+
+        }
+
+    }
+
+
+    else if (
+        sectionName === "reports"
+    ) {
+
+        if (reports) {
+
+            reports.style.display =
+                "block";
+
+        }
+
+    }
+
+
+    else if (
+        sectionName === "notifications"
+    ) {
+
+        if (notifications) {
+
+            notifications.style.display =
+                "block";
+
+        }
+
+    }
+
+
+    else if (
+        sectionName === "map"
+    ) {
+
+        showToast(
+            "Civic map module will be connected soon."
         );
 
-        // Later:
-        // window.location.href = "report.html";
+        return;
 
-    });
+    }
 
-});
+
+    else if (
+        sectionName === "budget"
+    ) {
+
+        showBudget();
+
+        return;
+
+    }
+
+
+    else if (
+        sectionName === "impact"
+    ) {
+
+        if (overview) {
+
+            overview.style.display =
+                "block";
+
+        }
+
+        setTimeout(
+            function() {
+
+                const impact =
+                    document.getElementById("impact");
+
+                if (impact) {
+
+                    impact.scrollIntoView({
+                        behavior: "smooth"
+                    });
+
+                }
+
+            },
+            50
+        );
+
+    }
+
+
+    /*
+       Active navigation
+    */
+
+    document
+        .querySelectorAll(".nav-link")
+        .forEach(
+            function(link) {
+
+                link.classList.remove(
+                    "active"
+                );
+
+            }
+        );
+
+
+    if (clickedLink) {
+
+        clickedLink.classList.add(
+            "active"
+        );
+
+    }
+
+
+    closeSidebar();
+
+}
 
 
 /* =========================================
-   BUDGET OPTIONS
+   REPORT DETAILS
 ========================================= */
 
-const budgetOptions =
-    document.querySelectorAll(".budget-option");
+const reportData = {
 
-budgetOptions.forEach(option => {
+    "JS-20481": {
 
-    option.addEventListener("click", function() {
+        title:
+            "Road damage near Unit 4",
 
-        budgetOptions.forEach(item => {
+        status:
+            "In Progress"
 
-            item.style.borderColor = "";
+    },
 
-            item.style.background = "";
 
-        });
+    "JS-20462": {
 
-        this.style.borderColor = "#2563eb";
+        title:
+            "Broken street light",
 
-        this.style.background = "#eff6ff";
+        status:
+            "Resolved"
 
-    });
+    },
 
-});
+
+    "JS-20431": {
+
+        title:
+            "Garbage collection issue",
+
+        status:
+            "Pending"
+
+    }
+
+};
+
+
+function viewReport(reportId) {
+
+    const report =
+        reportData[reportId];
+
+
+    if (!report) {
+
+        showToast(
+            "Report details not available."
+        );
+
+        return;
+
+    }
+
+
+    const modal =
+        document.getElementById(
+            "detailModal"
+        );
+
+
+    const title =
+        document.getElementById(
+            "detailTitle"
+        );
+
+
+    const id =
+        document.getElementById(
+            "detailId"
+        );
+
+
+    title.textContent =
+        report.title;
+
+
+    id.textContent =
+        "#" + reportId;
+
+
+    modal.classList.add(
+        "active"
+    );
+
+
+    document.body.style.overflow =
+        "hidden";
+
+}
+
+
+function closeDetails() {
+
+    const modal =
+        document.getElementById(
+            "detailModal"
+        );
+
+
+    modal.classList.remove(
+        "active"
+    );
+
+
+    document.body.style.overflow =
+        "";
+
+}
+
+
+/* Close details by clicking outside */
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        const modal =
+            document.getElementById(
+                "detailModal"
+            );
+
+
+        if (
+            event.target === modal
+        ) {
+
+            closeDetails();
+
+        }
+
+    }
+);
+
+
+/* =========================================
+   REPORT FILTER
+========================================= */
+
+function filterReports(
+    status,
+    button
+) {
+
+
+    document
+        .querySelectorAll(".filter-btn")
+        .forEach(
+            function(btn) {
+
+                btn.classList.remove(
+                    "active"
+                );
+
+            }
+        );
+
+
+    button.classList.add(
+        "active"
+    );
+
+
+    const reports =
+        document.querySelectorAll(
+            ".full-report"
+        );
+
+
+    reports.forEach(
+        function(report) {
+
+            const reportStatus =
+                report.getAttribute(
+                    "data-status"
+                );
+
+
+            if (
+                status === "all" ||
+                reportStatus === status
+            ) {
+
+                report.style.display =
+                    "flex";
+
+            }
+
+            else {
+
+                report.style.display =
+                    "none";
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================
+   PARTICIPATORY BUDGETING
+========================================= */
+
+function showBudget() {
+
+    showToast(
+        "Participatory budgeting module coming soon."
+    );
+
+}
+
+
+/* =========================================
+   TOAST
+========================================= */
+
+let toastTimer;
+
+
+function showToast(message) {
+
+    const toast =
+        document.getElementById(
+            "dashboardToast"
+        );
+
+
+    const messageElement =
+        document.getElementById(
+            "dashboardToastMessage"
+        );
+
+
+    if (!toast) {
+
+        alert(message);
+
+        return;
+
+    }
+
+
+    messageElement.textContent =
+        message;
+
+
+    toast.classList.add(
+        "active"
+    );
+
+
+    clearTimeout(
+        toastTimer
+    );
+
+
+    toastTimer =
+        setTimeout(
+            function() {
+
+                toast.classList.remove(
+                    "active"
+                );
+
+            },
+            3000
+        );
+
+}
+
+
+/* =========================================
+   SEARCH
+========================================= */
+
+const searchInput =
+    document.getElementById(
+        "searchInput"
+    );
+
+
+if (searchInput) {
+
+    searchInput.addEventListener(
+        "input",
+        function() {
+
+            const search =
+                this.value
+                    .toLowerCase()
+                    .trim();
+
+
+            const reports =
+                document.querySelectorAll(
+                    ".report-row"
+                );
+
+
+            reports.forEach(
+                function(report) {
+
+                    const text =
+                        report.textContent
+                            .toLowerCase();
+
+
+                    if (
+                        text.includes(search)
+                    ) {
+
+                        report.style.display =
+                            "flex";
+
+                    }
+
+                    else {
+
+                        report.style.display =
+                            "none";
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+}
 
 
 /* =========================================
    LOGOUT
 ========================================= */
 
-const logoutBtn =
-    document.querySelector(".logout-btn");
+function logout() {
 
-logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem(
+        "userRole"
+    );
 
-    const confirmLogout =
-        confirm("Are you sure you want to logout?");
+    localStorage.removeItem(
+        "userEmail"
+    );
 
-    if (confirmLogout) {
 
-        alert("Logout functionality will be connected to backend.");
+    window.location.href =
+        "index.html";
 
-    }
-
-});
+}
 
 
 /* =========================================
-   SMOOTH CARD HOVER EFFECT
+   ESCAPE KEY
 ========================================= */
 
-const cards =
-    document.querySelectorAll(".dashboard-card");
+document.addEventListener(
+    "keydown",
+    function(event) {
 
-cards.forEach(card => {
+        if (event.key === "Escape") {
 
-    card.addEventListener("mouseenter", () => {
+            closeDetails();
 
-        card.style.transition = "0.25s";
+            closeSidebar();
 
-    });
+            const profileMenu =
+                document.getElementById(
+                    "profileMenu"
+                );
 
-});
 
+            if (profileMenu) {
 
-console.log(
-    "CivicLens Citizen Dashboard loaded successfully."
+                profileMenu.classList.remove(
+                    "active"
+                );
+
+            }
+
+        }
+
+    }
 );
