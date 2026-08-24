@@ -339,63 +339,155 @@ a {
 /* =====================================================
    MOBILE MENU
 ===================================================== */
+/* =========================================
+   HAMBURGER MENU
+========================================= */
 
-.mobile-menu {
-
+.mobile-menu-btn {
     display: none;
 
-    position: fixed;
+    border: none;
+    background: transparent;
+    color: #ffffff;
 
-    top: 78px;
+    font-size: 30px;
+    line-height: 1;
 
-    left: 0;
+    cursor: pointer;
 
-    width: 100%;
+    padding: 8px;
 
-    z-index: 999;
-
-    padding: 20px;
-
-    background: white;
-
-    box-shadow:
-        0 20px 30px rgba(15, 23, 42, .1);
+    z-index: 1001;
 }
 
-.mobile-menu.open {
 
-    display: flex;
+/* =========================================
+   MOBILE MENU - DEFAULT
+========================================= */
 
-    flex-direction: column;
-
-    gap: 15px;
+.mobile-menu {
+    display: none;
 }
 
-.mobile-menu a {
 
-    padding: 12px;
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
 
-    border-radius: 10px;
+@media (max-width: 768px) {
 
-    color: var(--text);
+    /* Hide desktop navigation */
+    .desktop-nav {
+        display: none;
+    }
+
+    .nav-buttons {
+        display: none;
+    }
+
+    /* Show mobile login */
+    .mobile_login {
+        display: block;
+        margin-left: auto;
+        margin-right: 8px;
+    }
+
+    /* Show hamburger */
+    .mobile-menu-btn {
+        display: block;
+    }
+
+
+    /* ==============================
+       MOBILE MENU
+    ============================== */
+
+    .mobile-menu {
+        position: fixed;
+
+        top: 75px;
+        left: 0;
+
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+
+        background: rgba(12, 20, 40, 0.97);
+
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+
+        padding: 15px 0;
+
+        /* Hidden initially */
+        opacity: 0;
+        visibility: hidden;
+
+        transform: translateY(-15px);
+
+        transition:
+            opacity 0.3s ease,
+            transform 0.3s ease,
+            visibility 0.3s ease;
+
+        z-index: 1000;
+
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+
+    /* ==============================
+       OPEN MENU
+    ============================== */
+
+    .mobile-menu.active {
+        opacity: 1;
+        visibility: visible;
+
+        transform: translateY(0);
+    }
+
+
+    /* ==============================
+       MENU LINKS
+    ============================== */
+
+    .mobile-menu a {
+        display: block;
+
+        width: 100%;
+
+        padding: 16px 25px;
+
+        color: #ffffff;
+
+        text-decoration: none;
+
+        font-size: 16px;
+        font-weight: 500;
+
+        transition: all 0.2s ease;
+    }
+
+    .mobile-menu a:hover {
+        background: rgba(255, 255, 255, 0.08);
+
+        padding-left: 32px;
+    }
 }
 
-.mobile-menu a:hover {
 
-    background: #eff6ff;
+/* =========================================
+   DESKTOP
+========================================= */
 
-    color: var(--primary);
-}
+@media (min-width: 769px) {
 
-.mobile-menu button {
+    .mobile_login {
+        display: none;
+    }
 
-    padding: 13px;
-
-    border-radius: 10px;
-
-    color: white;
-
-    background: var(--primary);
 }
 
 
