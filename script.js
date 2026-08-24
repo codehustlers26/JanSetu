@@ -385,9 +385,16 @@ document.addEventListener(
    MOBILE MENU
 ===================================================== */
 
+/* =========================================
+   MOBILE HAMBURGER MENU
+========================================= */
+
 function toggleMobileMenu() {
 
+    const mobileMenu = document.getElementById("mobileMenu");
+
     if (!mobileMenu) {
+        console.error("Mobile menu not found!");
         return;
     }
 
@@ -396,11 +403,13 @@ function toggleMobileMenu() {
 }
 
 
-/*
-   Close mobile menu
-*/
+/* =========================================
+   CLOSE MOBILE MENU
+========================================= */
 
 function closeMobileMenu() {
+
+    const mobileMenu = document.getElementById("mobileMenu");
 
     if (!mobileMenu) {
         return;
@@ -409,6 +418,36 @@ function closeMobileMenu() {
     mobileMenu.classList.remove("active");
 
 }
+
+
+/* =========================================
+   CLOSE MENU WHEN CLICKING OUTSIDE
+========================================= */
+
+document.addEventListener("click", function (event) {
+
+    const mobileMenu = document.getElementById("mobileMenu");
+    const menuButton = document.querySelector(".mobile-menu-btn");
+
+    if (!mobileMenu || !menuButton) {
+        return;
+    }
+
+    /*
+       If click is outside both
+       menu and hamburger button
+    */
+
+    if (
+        !mobileMenu.contains(event.target) &&
+        !menuButton.contains(event.target)
+    ) {
+
+        closeMobileMenu();
+
+    }
+
+});
 
 
 /* =====================================================
