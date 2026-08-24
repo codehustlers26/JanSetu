@@ -1175,273 +1175,1779 @@ const translations = {
 
 };
 
+/* =========================================================
+   JANSETU REPORT WORKFLOW
+   Describe → Evidence → Location → AI Analysis → Review
+   No report.html modification required
+========================================================= */
 
-/* =====================================================
-   ELEMENTS
-===================================================== */
+document.addEventListener("DOMContentLoaded", () => {
 
-const languageSelector =
-    document.getElementById("languageSelector");
+    /* =====================================================
+       ELEMENTS FROM EXISTING REPORT.HTML
+    ===================================================== */
 
-const description =
-    document.getElementById("issueDescription");
+    const languageSelector =
+        document.getElementById("languageSelector");
 
-const characterCount =
-    document.getElementById("characterCount");
+    const description =
+        document.getElementById("issueDescription");
 
-const continueButton =
-    document.getElementById("continueButton");
+    const characterCount =
+        document.getElementById("characterCount");
 
-const successMessage =
-    document.getElementById("successMessage");
+    const continueButton =
+        document.getElementById("continueButton");
 
-const voiceButton =
-    document.getElementById("voiceButton");
+    const successMessage =
+        document.getElementById("successMessage");
 
-const categoryCards =
-    document.querySelectorAll(".category-card");
+    const voiceButton =
+        document.getElementById("voiceButton");
 
+    const categoryCards =
+        document.querySelectorAll(".category-card");
 
-/* =====================================================
-   STATE
-===================================================== */
+    const steps =
+        document.querySelectorAll(".step");
 
-let selectedCategory = null;
-
-let currentLanguage = "en";
-
-let recognition = null;
-
-let recording = false;
-
-
-/* =====================================================
-   CHANGE LANGUAGE
-===================================================== */
-
-function changeLanguage(language) {
-
-    if (!translations[language]) {
-
-        language = "en";
-
-    }
-
-    currentLanguage = language;
+    const reportCard =
+        document.querySelector(".report-card");
 
 
-    const data =
-        translations[language];
+    /* =====================================================
+       STATE
+    ===================================================== */
+
+    let selectedCategory = null;
+    let currentLanguage = "en";
+
+    let recognition = null;
+    let recording = false;
+
+    let currentStep = 1;
+
+    let evidenceFiles = [];
+
+    let selectedLocation = {
+        latitude: null,
+        longitude: null,
+        address: ""
+    };
+
+    let aiResult = {
+        category: "",
+        department: "",
+        priority: "",
+        summary: "",
+        confidence: 0
+    };
 
 
-    /* ---------------------------------------------
-       TRANSLATE TEXT
-    --------------------------------------------- */
+    /* =====================================================
+       CREATE WORKFLOW CONTAINER
+    ===================================================== */
 
-    document
-        .querySelectorAll("[data-i18n]")
-        .forEach(element => {
+    const workflowContainer =
+        document.createElement("div");
 
-            const key =
-                element.dataset.i18n;
+    workflowContainer.id =
+        "jansetuWorkflowContainer";
 
-            if (data[key]) {
+    workflowContainer.style.display = "none";
 
-                element.textContent =
-                    data[key];
-
-            }
-
-        });
-
-
-    /* ---------------------------------------------
-       TRANSLATE PLACEHOLDER
-    --------------------------------------------- */
-
-    document
-        .querySelectorAll("[data-placeholder]")
-        .forEach(element => {
-
-            const key =
-                element.dataset.placeholder;
-
-            if (data[key]) {
-
-                element.placeholder =
-                    data[key];
-
-            }
-
-        });
-
-
-    /* ---------------------------------------------
-       HTML LANGUAGE
-    --------------------------------------------- */
-
-    document.documentElement.lang =
-        language;
-
-
-    /* ---------------------------------------------
-       SAVE
-    --------------------------------------------- */
-
-    localStorage.setItem(
-        "jansetuLanguage",
-        language
+    reportCard.appendChild(
+        workflowContainer
     );
 
 
-    /* ---------------------------------------------
-       UPDATE VOICE LANGUAGE
-    --------------------------------------------- */
+    /* =====================================================
+       WORKFLOW STYLES
+       Generated dynamically - NO CSS FILE CHANGE
+    ===================================================== */
 
-    updateVoiceLanguage();
+    const workflowStyle =
+        document.createElement("style");
 
-}
+    workflowStyle.textContent = `
+
+        #jansetuWorkflowContainer {
+            width: 100%;
+            animation: jansetuFadeIn .35s ease;
+        }
+
+        @keyframes jansetuFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .workflow-panel {
+            width: 100%;
+        }
+
+        .workflow-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .workflow-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            background: rgba(25, 211, 255, .15);
+            border: 1px solid rgba(25, 211, 255, .35);
+        }
+
+        .workflow-header h2 {
+            margin: 0;
+        }
+
+        .workflow-header p {
+            margin: 6px 0 0;
+            opacity: .75;
+        }
+
+        .workflow-box {
+            padding: 25px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.12);
+            margin-bottom: 20px;
+        }
+
+        .workflow-box h3 {
+            margin-top: 0;
+        }
+
+        .workflow-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,.18);
+            background: rgba(0,0,0,.15);
+            color: inherit;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .workflow-input:focus {
+            border-color: #19d3ff;
+        }
+
+        .workflow-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .workflow-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 13px 22px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .workflow-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .workflow-next {
+            background: #19d3ff;
+            color: #06264d;
+        }
+
+        .workflow-back {
+            background: rgba(255,255,255,.1);
+            color: inherit;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(25,211,255,.35);
+            border-radius: 18px;
+            padding: 35px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #19d3ff;
+            background: rgba(25,211,255,.05);
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 10px;
+            background: rgba(255,255,255,.06);
+        }
+
+        .file-remove {
+            border: none;
+            background: transparent;
+            color: #ff8b8b;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .location-status {
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.06);
+            margin-top: 15px;
+        }
+
+        .location-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .ai-loading {
+            text-align: center;
+            padding: 35px 10px;
+        }
+
+        .ai-spinner {
+            width: 45px;
+            height: 45px;
+            border: 4px solid rgba(255,255,255,.15);
+            border-top-color: #19d3ff;
+            border-radius: 50%;
+            animation: jansetuSpin .8s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes jansetuSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .analysis-item {
+            padding: 18px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.06);
+        }
+
+        .analysis-item small {
+            opacity: .65;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .analysis-item strong {
+            font-size: 17px;
+        }
+
+        .priority-high {
+            color: #ff7777;
+        }
+
+        .priority-medium {
+            color: #ffc96b;
+        }
+
+        .priority-low {
+            color: #6ee7a0;
+        }
+
+        .review-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .review-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 15px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+
+        .review-label {
+            opacity: .65;
+        }
+
+        .review-value {
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(
+                135deg,
+                #19d3ff,
+                #4d8dff
+            );
+            color: #061b3a;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 10px 30px rgba(25,211,255,.25);
+        }
+
+        @media(max-width: 650px) {
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workflow-actions {
+                flex-direction: column-reverse;
+            }
+
+            .workflow-btn {
+                width: 100%;
+            }
+
+            .review-row {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+
+        }
+    `;
+
+    document.head.appendChild(
+        workflowStyle
+    );
 
 
-/* =====================================================
-   LANGUAGE SELECTOR EVENT
-===================================================== */
+    /* =====================================================
+       LANGUAGE SYSTEM
+    ===================================================== */
 
-languageSelector.addEventListener(
-    "change",
-    function () {
+    function changeLanguage(language) {
 
-        changeLanguage(
-            this.value
+        if (!translations[language]) {
+            language = "en";
+        }
+
+        currentLanguage = language;
+
+        const data =
+            translations[language];
+
+        document
+            .querySelectorAll("[data-i18n]")
+            .forEach(element => {
+
+                const key =
+                    element.dataset.i18n;
+
+                if (data[key]) {
+                    element.textContent =
+                        data[key];
+                }
+
+            });
+
+
+        document
+            .querySelectorAll("[data-placeholder]")
+            .forEach(element => {
+
+                const key =
+                    element.dataset.placeholder;
+
+                if (data[key]) {
+                    element.placeholder =
+                        data[key];
+                }
+
+            });
+
+
+        document.documentElement.lang =
+            language;
+
+        localStorage.setItem(
+            "jansetuLanguage",
+            language
+        );
+
+        updateVoiceLanguage();
+
+        /*
+         * Re-render current dynamically
+         * generated workflow.
+         */
+        if (currentStep > 1) {
+            renderStep(currentStep);
+        }
+    }
+
+
+    if (languageSelector) {
+
+        languageSelector.addEventListener(
+            "change",
+            function () {
+
+                changeLanguage(
+                    this.value
+                );
+
+            }
         );
 
     }
-);
 
 
-/* =====================================================
-   LOAD SAVED LANGUAGE
-===================================================== */
+    const savedLanguage =
+        localStorage.getItem(
+            "jansetuLanguage"
+        );
 
-const savedLanguage =
-    localStorage.getItem(
-        "jansetuLanguage"
-    );
+    if (
+        savedLanguage &&
+        translations[savedLanguage]
+    ) {
 
+        currentLanguage =
+            savedLanguage;
 
-if (
-    savedLanguage &&
-    translations[savedLanguage]
-) {
+        languageSelector.value =
+            savedLanguage;
 
-    languageSelector.value =
-        savedLanguage;
+        changeLanguage(
+            savedLanguage
+        );
 
-    changeLanguage(
-        savedLanguage
-    );
+    } else {
 
-} else {
+        changeLanguage("en");
 
-    languageSelector.value =
-        "en";
-
-    changeLanguage("en");
-
-}
+    }
 
 
-/* =====================================================
-   CATEGORY SELECTION
-===================================================== */
+    /* =====================================================
+       CATEGORY SELECTION
+    ===================================================== */
 
-categoryCards.forEach(card => {
+    categoryCards.forEach(card => {
 
-    card.addEventListener(
-        "click",
+        card.addEventListener(
+            "click",
+            function () {
+
+                categoryCards.forEach(
+                    item =>
+                        item.classList.remove(
+                            "selected"
+                        )
+                );
+
+                this.classList.add(
+                    "selected"
+                );
+
+                selectedCategory =
+                    this.dataset.category;
+
+                validateForm();
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       DESCRIPTION COUNTER
+    ===================================================== */
+
+    description.addEventListener(
+        "input",
         function () {
 
-            categoryCards.forEach(
-                item => {
-
-                    item.classList.remove(
-                        "selected"
-                    );
-
-                }
-            );
-
-
-            this.classList.add(
-                "selected"
-            );
-
-
-            selectedCategory =
-                this.dataset.category;
-
+            characterCount.textContent =
+                this.value.length;
 
             validateForm();
 
         }
     );
 
-});
+
+    /* =====================================================
+       VALIDATE DESCRIPTION STEP
+    ===================================================== */
+
+    function validateForm() {
+
+        const validDescription =
+            description.value.trim().length >= 5;
+
+        const validCategory =
+            selectedCategory !== null;
+
+        continueButton.disabled =
+            !(
+                validDescription &&
+                validCategory
+            );
+    }
 
 
-/* =====================================================
-   CHARACTER COUNTER
-===================================================== */
+    /* =====================================================
+       STEPPER
+    ===================================================== */
 
-description.addEventListener(
-    "input",
-    function () {
+    function updateStepper(stepNumber) {
 
-        characterCount.textContent =
-            this.value.length;
+        currentStep = stepNumber;
 
-        validateForm();
+        steps.forEach(
+            (step, index) => {
+
+                const number =
+                    index + 1;
+
+                step.classList.remove(
+                    "active",
+                    "completed"
+                );
+
+                if (number < stepNumber) {
+                    step.classList.add(
+                        "completed"
+                    );
+                }
+
+                if (number === stepNumber) {
+                    step.classList.add(
+                        "active"
+                    );
+                }
+
+            }
+        );
+    }
+
+
+    /* =====================================================
+       HIDE ORIGINAL DESCRIBE CONTENT
+    ===================================================== */
+
+    function hideDescribeContent() {
+
+        const children =
+            [...reportCard.children];
+
+        children.forEach(child => {
+
+            if (
+                child !== workflowContainer
+            ) {
+                child.dataset.jansetuHidden =
+                    child.style.display;
+
+                child.style.display =
+                    "none";
+            }
+
+        });
 
     }
-);
 
 
-/* =====================================================
-   VALIDATE FORM
-===================================================== */
+    /* =====================================================
+       SHOW ORIGINAL DESCRIBE CONTENT
+    ===================================================== */
 
-function validateForm() {
+    function showDescribeContent() {
 
-    const validDescription =
-        description.value.trim().length >= 5;
+        const children =
+            [...reportCard.children];
 
-    const validCategory =
-        selectedCategory !== null;
+        children.forEach(child => {
+
+            if (
+                child !== workflowContainer
+            ) {
+                child.style.display =
+                    child.dataset
+                        .jansetuHidden || "";
+            }
+
+        });
+
+        workflowContainer.style.display =
+            "none";
+    }
 
 
-    continueButton.disabled =
-        !(
-            validDescription &&
-            validCategory
+    /* =====================================================
+       WORKFLOW HTML
+    ===================================================== */
+
+    function renderStep(step) {
+
+        updateStepper(step);
+
+        workflowContainer.style.display =
+            "block";
+
+        workflowContainer.innerHTML = "";
+
+
+        /* ================================================
+           STEP 2 — EVIDENCE
+        ================================================ */
+
+        if (step === 2) {
+
+            workflowContainer.innerHTML = `
+
+                <div class="workflow-panel">
+
+                    <div class="workflow-header">
+
+                        <div class="workflow-icon">
+                            📸
+                        </div>
+
+                        <div>
+                            <h2>Evidence</h2>
+
+                            <p>
+                                Add photos or videos
+                                that support your report.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-box">
+
+                        <h3>
+                            Upload evidence
+                        </h3>
+
+                        <p>
+                            Photos and videos help
+                            authorities verify the issue.
+                        </p>
+
+
+                        <label
+                            class="upload-area"
+                            for="jansetuEvidenceInput">
+
+                            <div class="upload-icon">
+                                📁
+                            </div>
+
+                            <strong>
+                                Click to choose files
+                            </strong>
+
+                            <p>
+                                Images and videos supported
+                            </p>
+
+                        </label>
+
+
+                        <input
+                            id="jansetuEvidenceInput"
+                            class="file-input"
+                            type="file"
+                            accept="image/*,video/*"
+                            multiple
+                        >
+
+
+                        <div
+                            id="jansetuFileList"
+                            class="file-list">
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-actions">
+
+                        <button
+                            type="button"
+                            class="workflow-btn workflow-back"
+                            id="evidenceBack">
+
+                            ← Back
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="workflow-btn workflow-next"
+                            id="evidenceNext">
+
+                            Continue →
+
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+
+
+            const input =
+                document.getElementById(
+                    "jansetuEvidenceInput"
+                );
+
+            input.addEventListener(
+                "change",
+                handleEvidence
+            );
+
+            renderFileList();
+
+
+            document
+                .getElementById("evidenceBack")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        showDescribeContent();
+
+                        updateStepper(1);
+
+                        window.scrollTo({
+                            top: 0,
+                            behavior: "smooth"
+                        });
+
+                    }
+                );
+
+
+            document
+                .getElementById("evidenceNext")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        saveWorkflow();
+
+                        renderStep(3);
+
+                        scrollToWorkflow();
+
+                    }
+                );
+        }
+
+
+        /* ================================================
+           STEP 3 — LOCATION
+        ================================================ */
+
+        if (step === 3) {
+
+            workflowContainer.innerHTML = `
+
+                <div class="workflow-panel">
+
+                    <div class="workflow-header">
+
+                        <div class="workflow-icon">
+                            📍
+                        </div>
+
+                        <div>
+                            <h2>Location</h2>
+
+                            <p>
+                                Tell us where the issue
+                                is located.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-box">
+
+                        <h3>
+                            Use your current location
+                        </h3>
+
+                        <p>
+                            Your location helps route
+                            the complaint to the correct
+                            local authority.
+                        </p>
+
+
+                        <button
+                            type="button"
+                            id="getLocationButton"
+                            class="workflow-btn workflow-next">
+
+                            📍 Detect My Location
+
+                        </button>
+
+
+                        <div
+                            id="locationStatus"
+                            class="location-status">
+
+                            Location not selected yet.
+
+                        </div>
+
+
+                        <div class="workflow-box"
+                             style="margin-top:20px;">
+
+                            <h3>
+                                Or enter location manually
+                            </h3>
+
+                            <input
+                                id="manualLocation"
+                                class="workflow-input"
+                                type="text"
+                                placeholder="Enter area, landmark or address"
+                                value="${escapeHtml(
+                                    selectedLocation.address
+                                )}"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-actions">
+
+                        <button
+                            type="button"
+                            class="workflow-btn workflow-back"
+                            id="locationBack">
+
+                            ← Back
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="workflow-btn workflow-next"
+                            id="locationNext">
+
+                            Continue →
+
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+
+
+            document
+                .getElementById("getLocationButton")
+                .addEventListener(
+                    "click",
+                    detectLocation
+                );
+
+
+            document
+                .getElementById("locationNext")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        const manual =
+                            document.getElementById(
+                                "manualLocation"
+                            );
+
+                        if (manual) {
+                            selectedLocation.address =
+                                manual.value.trim();
+                        }
+
+                        saveWorkflow();
+
+                        renderStep(4);
+
+                        scrollToWorkflow();
+
+                    }
+                );
+
+
+            document
+                .getElementById("locationBack")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        renderStep(2);
+
+                        scrollToWorkflow();
+
+                    }
+                );
+
+
+            if (
+                selectedLocation.latitude !== null
+            ) {
+
+                document
+                    .getElementById(
+                        "locationStatus"
+                    )
+                    .textContent =
+                    `Location detected:
+                     ${selectedLocation.latitude.toFixed(5)},
+                     ${selectedLocation.longitude.toFixed(5)}`;
+
+            }
+
+        }
+
+
+        /* ================================================
+           STEP 4 — AI ANALYSIS
+        ================================================ */
+
+        if (step === 4) {
+
+            workflowContainer.innerHTML = `
+
+                <div class="workflow-panel">
+
+                    <div class="workflow-header">
+
+                        <div class="workflow-icon">
+                            🧠
+                        </div>
+
+                        <div>
+                            <h2>AI Analysis</h2>
+
+                            <p>
+                                JanSetu AI is analyzing
+                                your complaint.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="aiAnalysisContent"
+                        class="workflow-box">
+
+                        <div class="ai-loading">
+
+                            <div class="ai-spinner"></div>
+
+                            <h3>
+                                Analyzing your report...
+                            </h3>
+
+                            <p>
+                                Identifying issue type,
+                                priority and responsible
+                                department.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-actions">
+
+                        <button
+                            type="button"
+                            class="workflow-btn workflow-back"
+                            id="aiBack">
+
+                            ← Back
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="workflow-btn workflow-next"
+                            id="aiNext"
+                            disabled>
+
+                            Continue →
+
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+
+
+            document
+                .getElementById("aiBack")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        renderStep(3);
+
+                        scrollToWorkflow();
+
+                    }
+                );
+
+
+            /*
+             * Simulated AI processing.
+             *
+             * Replace analyzeReport()
+             * with your real backend API later.
+             */
+
+            setTimeout(
+                () => {
+
+                    aiResult =
+                        analyzeReport();
+
+                    const content =
+                        document.getElementById(
+                            "aiAnalysisContent"
+                        );
+
+                    content.innerHTML = `
+
+                        <h3>
+                            Analysis completed ✓
+                        </h3>
+
+                        <div class="analysis-grid">
+
+                            <div class="analysis-item">
+
+                                <small>
+                                    Issue Category
+                                </small>
+
+                                <strong>
+                                    ${escapeHtml(
+                                        aiResult.category
+                                    )}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="analysis-item">
+
+                                <small>
+                                    Department
+                                </small>
+
+                                <strong>
+                                    ${escapeHtml(
+                                        aiResult.department
+                                    )}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="analysis-item">
+
+                                <small>
+                                    Priority
+                                </small>
+
+                                <strong class="
+                                    priority-${aiResult.priority.toLowerCase()}
+                                ">
+
+                                    ${escapeHtml(
+                                        aiResult.priority
+                                    )}
+
+                                </strong>
+
+                            </div>
+
+
+                            <div class="analysis-item">
+
+                                <small>
+                                    Confidence
+                                </small>
+
+                                <strong>
+                                    ${aiResult.confidence}%
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                            style="
+                                margin-top:20px;
+                                padding:18px;
+                                border-radius:14px;
+                                background:rgba(25,211,255,.08);
+                            "
+                        >
+
+                            <small>
+                                AI Summary
+                            </small>
+
+                            <p>
+                                ${escapeHtml(
+                                    aiResult.summary
+                                )}
+                            </p>
+
+                        </div>
+
+                    `;
+
+
+                    document
+                        .getElementById("aiNext")
+                        .disabled = false;
+
+                },
+                1800
+            );
+
+
+            document
+                .getElementById("aiNext")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        saveWorkflow();
+
+                        renderStep(5);
+
+                        scrollToWorkflow();
+
+                    }
+                );
+        }
+
+
+        /* ================================================
+           STEP 5 — REVIEW
+        ================================================ */
+
+        if (step === 5) {
+
+            workflowContainer.innerHTML = `
+
+                <div class="workflow-panel">
+
+                    <div class="workflow-header">
+
+                        <div class="workflow-icon">
+                            🔍
+                        </div>
+
+                        <div>
+                            <h2>Review</h2>
+
+                            <p>
+                                Check your report before
+                                submitting it.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-box">
+
+                        <div class="review-list">
+
+                            <div class="review-row">
+
+                                <div class="review-label">
+                                    Category
+                                </div>
+
+                                <div class="review-value">
+                                    ${escapeHtml(
+                                        selectedCategory ||
+                                        "Not selected"
+                                    )}
+                                </div>
+
+                            </div>
+
+
+                            <div class="review-row">
+
+                                <div class="review-label">
+                                    Description
+                                </div>
+
+                                <div class="review-value">
+                                    ${escapeHtml(
+                                        description.value.trim()
+                                    )}
+                                </div>
+
+                            </div>
+
+
+                            <div class="review-row">
+
+                                <div class="review-label">
+                                    Evidence
+                                </div>
+
+                                <div class="review-value">
+                                    ${
+                                        evidenceFiles.length
+                                        ? `${evidenceFiles.length} file(s) attached`
+                                        : "No evidence attached"
+                                    }
+                                </div>
+
+                            </div>
+
+
+                            <div class="review-row">
+
+                                <div class="review-label">
+                                    Location
+                                </div>
+
+                                <div class="review-value">
+                                    ${
+                                        selectedLocation.address ||
+                                        (
+                                            selectedLocation.latitude
+                                                ? `${selectedLocation.latitude.toFixed(5)}, ${selectedLocation.longitude.toFixed(5)}`
+                                                : "Not selected"
+                                        )
+                                    }
+                                </div>
+
+                            </div>
+
+
+                            <div class="review-row">
+
+                                <div class="review-label">
+                                    Department
+                                </div>
+
+                                <div class="review-value">
+                                    ${escapeHtml(
+                                        aiResult.department ||
+                                        "Pending"
+                                    )}
+                                </div>
+
+                            </div>
+
+
+                            <div class="review-row">
+
+                                <div class="review-label">
+                                    Priority
+                                </div>
+
+                                <div class="review-value">
+                                    ${escapeHtml(
+                                        aiResult.priority ||
+                                        "Pending"
+                                    )}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-box">
+
+                        <h3>
+                            Ready to submit?
+                        </h3>
+
+                        <p>
+                            Your report will be saved
+                            securely on this device.
+                        </p>
+
+                        <button
+                            type="button"
+                            id="submitReportButton"
+                            class="submit-btn">
+
+                            🚀 Submit Civic Report
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="workflow-actions">
+
+                        <button
+                            type="button"
+                            class="workflow-btn workflow-back"
+                            id="reviewBack">
+
+                            ← Back to AI Analysis
+
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+
+
+            document
+                .getElementById("reviewBack")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        renderStep(4);
+
+                        scrollToWorkflow();
+
+                    }
+                );
+
+
+            document
+                .getElementById(
+                    "submitReportButton"
+                )
+                .addEventListener(
+                    "click",
+                    submitReport
+                );
+        }
+
+    }
+
+
+    /* =====================================================
+       EVIDENCE HANDLING
+    ===================================================== */
+
+    function handleEvidence(event) {
+
+        const files =
+            [...event.target.files];
+
+        evidenceFiles.push(
+            ...files
         );
 
-}
+        renderFileList();
+
+    }
 
 
-/* =====================================================
-   SAVE REPORT
-===================================================== */
+    function renderFileList() {
 
-continueButton.addEventListener(
-    "click",
-    function () {
+        const list =
+            document.getElementById(
+                "jansetuFileList"
+            );
 
-        if (this.disabled) {
+        if (!list) {
+            return;
+        }
+
+        list.innerHTML = "";
+
+        evidenceFiles.forEach(
+            (file, index) => {
+
+                const item =
+                    document.createElement(
+                        "div"
+                    );
+
+                item.className =
+                    "file-item";
+
+                item.innerHTML = `
+
+                    <span>
+                        📎
+                        ${escapeHtml(
+                            file.name
+                        )}
+                    </span>
+
+                    <button
+                        type="button"
+                        class="file-remove"
+                        data-index="${index}">
+
+                        ×
+
+                    </button>
+
+                `;
+
+                list.appendChild(item);
+
+            }
+        );
+
+
+        list
+            .querySelectorAll(".file-remove")
+            .forEach(button => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        const index =
+                            Number(
+                                button.dataset.index
+                            );
+
+                        evidenceFiles.splice(
+                            index,
+                            1
+                        );
+
+                        renderFileList();
+
+                    }
+                );
+
+            });
+
+    }
+
+
+    /* =====================================================
+       LOCATION
+    ===================================================== */
+
+    function detectLocation() {
+
+        const status =
+            document.getElementById(
+                "locationStatus"
+            );
+
+        if (!navigator.geolocation) {
+
+            status.textContent =
+                "Geolocation is not supported by this browser.";
 
             return;
 
         }
 
+        status.textContent =
+            "Detecting your location...";
+
+
+        navigator.geolocation.getCurrentPosition(
+
+            position => {
+
+                selectedLocation.latitude =
+                    position.coords.latitude;
+
+                selectedLocation.longitude =
+                    position.coords.longitude;
+
+
+                status.textContent =
+                    `Location detected ✓
+                     ${selectedLocation.latitude.toFixed(5)},
+                     ${selectedLocation.longitude.toFixed(5)}`;
+
+            },
+
+            error => {
+
+                console.error(
+                    "Location error:",
+                    error
+                );
+
+                status.textContent =
+                    "Unable to detect location. You can enter it manually.";
+
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+
+        );
+
+    }
+
+
+    /* =====================================================
+       SIMPLE CLIENT-SIDE AI ANALYSIS
+    ===================================================== */
+
+    function analyzeReport() {
+
+        const text =
+            description.value
+                .trim()
+                .toLowerCase();
+
+
+        let department =
+            "Municipal Administration";
+
+        let priority =
+            "Medium";
+
+        let confidence =
+            82;
+
+
+        const categoryNames = {
+
+            road: "Road & Transport",
+
+            health: "Public Health",
+
+            water: "Water Supply",
+
+            waste: "Waste Management",
+
+            street: "Street Lighting",
+
+            other: "General Civic Issue"
+
+        };
+
+
+        const category =
+            categoryNames[
+                selectedCategory
+            ] ||
+            "General Civic Issue";
+
+
+        if (
+            selectedCategory === "road"
+        ) {
+
+            department =
+                "Roads & Public Works";
+
+        }
+
+
+        if (
+            selectedCategory === "health"
+        ) {
+
+            department =
+                "Public Health Department";
+
+        }
+
+
+        if (
+            selectedCategory === "water"
+        ) {
+
+            department =
+                "Water Supply Department";
+
+        }
+
+
+        if (
+            selectedCategory === "waste"
+        ) {
+
+            department =
+                "Sanitation & Waste Management";
+
+        }
+
+
+        if (
+            selectedCategory === "street"
+        ) {
+
+            department =
+                "Electrical / Street Lighting";
+
+        }
+
+
+        /*
+         * Priority detection
+         */
+
+        const highPriorityWords = [
+
+            "danger",
+            "accident",
+            "injury",
+            "unsafe",
+            "emergency",
+            "collapsed",
+            "overflow",
+            "fire",
+            "open manhole"
+
+        ];
+
+
+        const lowPriorityWords = [
+
+            "minor",
+            "small",
+            "cosmetic",
+            "slight"
+
+        ];
+
+
+        if (
+            highPriorityWords.some(
+                word =>
+                    text.includes(word)
+            )
+        ) {
+
+            priority =
+                "High";
+
+            confidence =
+                91;
+
+        } else if (
+            lowPriorityWords.some(
+                word =>
+                    text.includes(word)
+            )
+        ) {
+
+            priority =
+                "Low";
+
+            confidence =
+                87;
+
+        }
+
+
+        return {
+
+            category,
+
+            department,
+
+            priority,
+
+            confidence,
+
+            summary:
+                `The reported issue appears to be a ${category.toLowerCase()}. ` +
+                `The suggested responsible unit is ${department}. ` +
+                `The current preliminary priority is ${priority}.`
+
+        };
+
+    }
+
+
+    /* =====================================================
+       SAVE WORKFLOW DATA
+    ===================================================== */
+
+    function saveWorkflow() {
 
         const report = {
 
@@ -1454,7 +2960,24 @@ continueButton.addEventListener(
             language:
                 currentLanguage,
 
-            createdAt:
+            evidence:
+                evidenceFiles.map(
+                    file => ({
+                        name: file.name,
+                        type: file.type,
+                        size: file.size
+                    })
+                ),
+
+            location:
+                selectedLocation,
+
+            aiAnalysis:
+                aiResult,
+
+            currentStep,
+
+            updatedAt:
                 new Date().toISOString()
 
         };
@@ -1465,308 +2988,2733 @@ continueButton.addEventListener(
             JSON.stringify(report)
         );
 
-
-        successMessage.classList.add(
-            "show"
-        );
-
-
-        /*
-         * When your next page is ready,
-         * change this to:
-         *
-         * window.location.href =
-         * "evidence.html";
-         *
-         */
-
-
-        setTimeout(
-            function () {
-
-                window.location.href =
-                    "evidence.html";
-
-            },
-            1000
-        );
-
     }
-);
 
 
-/* =====================================================
-   SPEECH RECOGNITION
-===================================================== */
+    /* =====================================================
+       SUBMIT REPORT
+    ===================================================== */
 
-const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    function submitReport() {
 
-
-if (SpeechRecognition) {
-
-    recognition =
-        new SpeechRecognition();
+        saveWorkflow();
 
 
-    recognition.continuous =
-        false;
+        const finalReport = {
 
-    recognition.interimResults =
-        false;
+            id:
+                "JS-" +
+                Date.now(),
 
+            category:
+                selectedCategory,
 
-    recognition.onstart =
-        function () {
+            description:
+                description.value.trim(),
 
-            recording = true;
+            language:
+                currentLanguage,
 
-            voiceButton.classList.add(
-                "recording"
-            );
+            evidence:
+                evidenceFiles.map(
+                    file => ({
+                        name: file.name,
+                        type: file.type,
+                        size: file.size
+                    })
+                ),
+
+            location:
+                selectedLocation,
+
+            aiAnalysis:
+                aiResult,
+
+            status:
+                "Submitted",
+
+            createdAt:
+                new Date().toISOString()
 
         };
 
 
-    recognition.onresult =
-        function (event) {
-
-            const transcript =
-                event
-                    .results[0][0]
-                    .transcript;
+        localStorage.setItem(
+            "jansetuSubmittedReport",
+            JSON.stringify(finalReport)
+        );
 
 
-            if (description.value.trim()) {
+        workflowContainer.innerHTML = `
 
-                description.value +=
-                    " " + transcript;
+            <div class="workflow-panel">
 
-            } else {
+                <div class="workflow-box"
+                     style="text-align:center;padding:45px 25px;">
+
+                    <div style="font-size:55px;">
+                        ✅
+                    </div>
+
+                    <h2>
+                        Report Submitted Successfully
+                    </h2>
+
+                    <p>
+                        Your civic report has been
+                        securely saved.
+                    </p>
+
+                    <p>
+                        <strong>
+                            Report ID:
+                            ${escapeHtml(
+                                finalReport.id
+                            )}
+                        </strong>
+                    </p>
+
+                    <button
+                        type="button"
+                        class="submit-btn"
+                        id="dashboardButton">
+
+                        Go to Dashboard
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+
+        updateStepper(5);
+
+
+        document
+            .getElementById(
+                "dashboardButton"
+            )
+            .addEventListener(
+                "click",
+                () => {
+
+                    window.location.href =
+                        "dashboard.html";
+
+                }
+            );
+
+    }
+
+
+    /* =====================================================
+       CONTINUE FROM DESCRIBE
+    ===================================================== */
+
+    continueButton.addEventListener(
+        "click",
+        function () {
+
+            if (this.disabled) {
+                return;
+            }
+
+
+            saveWorkflow();
+
+
+            hideDescribeContent();
+
+
+            renderStep(2);
+
+
+            scrollToWorkflow();
+
+        }
+    );
+
+
+    /* =====================================================
+       SCROLL
+    ===================================================== */
+
+    function scrollToWorkflow() {
+
+        setTimeout(
+            () => {
+
+                workflowContainer.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            },
+            50
+        );
+
+    }
+
+
+    /* =====================================================
+       HTML ESCAPE
+    ===================================================== */
+
+    function escapeHtml(value) {
+
+        return String(value || "")
+            .replace(
+                /&/g,
+                "&amp;"
+            )
+            .replace(
+                /</g,
+                "&lt;"
+            )
+            .replace(
+                />/g,
+                "&gt;"
+            )
+            .replace(
+                /"/g,
+                "&quot;"
+            )
+            .replace(
+                /'/g,
+                "&#039;"
+            );
+
+    }
+
+
+    /* =====================================================
+       VOICE RECOGNITION
+    ===================================================== */
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+
+    if (SpeechRecognition) {
+
+        recognition =
+            new SpeechRecognition();
+
+        recognition.continuous =
+            false;
+
+        recognition.interimResults =
+            false;
+
+
+        recognition.onstart =
+            () => {
+
+                recording = true;
+
+                voiceButton.classList.add(
+                    "recording"
+                );
+
+            };
+
+
+        recognition.onresult =
+            event => {
+
+                const transcript =
+                    event
+                        .results[0][0]
+                        .transcript;
+
+
+                if (
+                    description.value.trim()
+                ) {
+
+                    description.value +=
+                        " " + transcript;
+
+                } else {
+
+                    description.value =
+                        transcript;
+
+                }
+
+
+                characterCount.textContent =
+                    description.value.length;
+
+
+                validateForm();
+
+            };
+
+
+        recognition.onend =
+            () => {
+
+                recording = false;
+
+                voiceButton.classList.remove(
+                    "recording"
+                );
+
+            };
+
+
+        recognition.onerror =
+            () => {
+
+                recording = false;
+
+                voiceButton.classList.remove(
+                    "recording"
+                );
+
+            };
+
+
+        voiceButton.addEventListener(
+            "click",
+            () => {
+
+                if (recording) {
+
+                    recognition.stop();
+
+                    return;
+
+                }
+
+
+                updateVoiceLanguage();
+
+
+                try {
+
+                    recognition.start();
+
+                } catch (error) {
+
+                    console.log(
+                        "Voice recognition error:",
+                        error
+                    );
+
+                }
+
+            }
+        );
+
+    } else {
+
+        voiceButton.addEventListener(
+            "click",
+            () => {
+
+                alert(
+                    "Voice input is not supported in this browser. Please use Chrome or Microsoft Edge."
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       VOICE LANGUAGE
+    ===================================================== */
+
+    function updateVoiceLanguage() {
+
+        if (!recognition) {
+            return;
+        }
+
+
+        const languages = {
+
+            en: "en-IN",
+
+            hi: "hi-IN",
+
+            or: "or-IN",
+
+            bn: "bn-IN",
+
+            te: "te-IN",
+
+            ta: "ta-IN",
+
+            mr: "mr-IN",
+
+            gu: "gu-IN",
+
+            kn: "kn-IN",
+
+            ml: "ml-IN",
+
+            pa: "pa-IN"
+
+        };
+
+
+        recognition.lang =
+            languages[currentLanguage] ||
+            "en-IN";
+
+    }
+
+
+    /* =====================================================
+       RESTORE PREVIOUS REPORT
+    ===================================================== */
+
+    const previousReport =
+        localStorage.getItem(
+            "jansetuReport"
+        );
+
+
+    if (previousReport) {
+
+        try {
+
+            const report =
+                JSON.parse(
+                    previousReport
+                );
+
+
+            if (report.description) {
 
                 description.value =
-                    transcript;
+                    report.description;
+
+                characterCount.textContent =
+                    report.description.length;
 
             }
 
 
-            characterCount.textContent =
-                description.value.length;
+            if (report.category) {
+
+                selectedCategory =
+                    report.category;
+
+
+                const category =
+                    document.querySelector(
+                        `[data-category="${report.category}"]`
+                    );
+
+
+                if (category) {
+
+                    category.classList.add(
+                        "selected"
+                    );
+
+                }
+
+            }
+
+
+            if (report.location) {
+
+                selectedLocation =
+                    report.location;
+
+            }
+
+
+            if (report.aiAnalysis) {
+
+                aiResult =
+                    report.aiAnalysis;
+
+            }
 
 
             validateForm();
 
-        };
+        } catch (error) {
 
-
-    recognition.onend =
-        function () {
-
-            recording = false;
-
-            voiceButton.classList.remove(
-                "recording"
+            console.log(
+                "Previous report could not be restored."
             );
 
-        };
+        }
+
+    }
 
 
-    recognition.onerror =
-        function () {
+    /* =====================================================
+       KEYBOARD SUPPORT
+    ===================================================== */
 
-            recording = false;
+    categoryCards.forEach(card => {
 
-            voiceButton.classList.remove(
-                "recording"
+        card.addEventListener(
+            "keydown",
+            event => {
+
+                if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                ) {
+
+                    event.preventDefault();
+
+                    card.click();
+
+                }
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       INITIAL VALIDATION
+    ===================================================== */
+
+    validateForm();
+
+});
+
+/* =========================================================
+   JANSETU LOCATION MAP
+   ---------------------------------------------------------
+   No HTML changes required.
+   Dynamically creates:
+   - Location search
+   - Interactive Leaflet map
+   - Draggable marker
+   - Current location detection
+   - Reverse geocoding
+   - Latitude / longitude storage
+========================================================= */
+
+(function () {
+
+    "use strict";
+
+    /* =====================================================
+       CONFIGURATION
+    ===================================================== */
+
+    const MAP_ID = "jansetuDynamicMap";
+    const LOCATION_PANEL_ID = "jansetuLocationMapPanel";
+
+    const DEFAULT_LAT = 20.5937;
+    const DEFAULT_LNG = 78.9629;
+    const DEFAULT_ZOOM = 5;
+
+    let jansetuMap = null;
+    let jansetuMarker = null;
+
+
+    /* =====================================================
+       WAIT FOR DOM
+    ===================================================== */
+
+    function initJanSetuLocationMap() {
+
+        /*
+         * If Leaflet has not loaded yet, try again.
+         */
+
+        if (typeof L === "undefined") {
+
+            console.warn(
+                "JanSetu Map: Leaflet is not loaded yet."
             );
 
-        };
+            setTimeout(
+                initJanSetuLocationMap,
+                500
+            );
+
+            return;
+        }
 
 
-    voiceButton.addEventListener(
-        "click",
-        function () {
+        /*
+         * Prevent duplicate initialization.
+         */
 
-            if (recording) {
+        if (
+            document.getElementById(
+                LOCATION_PANEL_ID
+            )
+        ) {
 
-                recognition.stop();
+            return;
+
+        }
+
+
+        createLocationInterface();
+
+    }
+
+
+    /* =====================================================
+       FIND LOCATION SECTION
+    ===================================================== */
+
+    function findLocationSection() {
+
+        /*
+         * First try common IDs/classes.
+         */
+
+        const possibleSelectors = [
+
+            "#locationSection",
+            "#location-section",
+            ".location-section",
+            ".location-section-container",
+            "[data-section='location']",
+            "[data-step='location']",
+            "[data-page='location']"
+
+        ];
+
+
+        for (
+            const selector of possibleSelectors
+        ) {
+
+            const element =
+                document.querySelector(
+                    selector
+                );
+
+            if (element) {
+
+                return element;
+
+            }
+
+        }
+
+
+        /*
+         * Search for a section containing
+         * the word "Location".
+         */
+
+        const sections =
+            document.querySelectorAll(
+                "section, .report-card, .form-section, main"
+            );
+
+
+        for (
+            const section of sections
+        ) {
+
+            const text =
+                section.textContent
+                    .trim()
+                    .toLowerCase();
+
+
+            if (
+                text.includes("location") &&
+                (
+                    text.includes("detect") ||
+                    text.includes("address") ||
+                    text.includes("landmark")
+                )
+            ) {
+
+                return section;
+
+            }
+
+        }
+
+
+        return null;
+
+    }
+
+
+    /* =====================================================
+       CREATE LOCATION INTERFACE
+    ===================================================== */
+
+    function createLocationInterface() {
+
+        let locationSection =
+            findLocationSection();
+
+
+        /*
+         * If the Location section already exists,
+         * insert map there.
+         */
+
+        if (locationSection) {
+
+            insertMapIntoSection(
+                locationSection
+            );
+
+            return;
+
+        }
+
+
+        /*
+         * If location section cannot be found,
+         * create a dynamic section.
+
+         * This means you still don't have to
+         * edit report.html.
+         */
+
+        const reportCard =
+            document.querySelector(
+                ".report-card"
+            );
+
+
+        if (!reportCard) {
+
+            console.warn(
+                "JanSetu Map: Report card not found."
+            );
+
+            return;
+
+        }
+
+
+        const dynamicSection =
+            document.createElement(
+                "div"
+            );
+
+
+        dynamicSection.className =
+            "jansetu-location-dynamic-section";
+
+
+        dynamicSection.innerHTML = `
+
+            <div class="jansetu-location-heading">
+
+                <div class="jansetu-location-icon">
+                    📍
+                </div>
+
+                <div>
+
+                    <h2>
+                        Location
+                    </h2>
+
+                    <p>
+                        Tell us where the issue is located.
+                    </p>
+
+                </div>
+
+            </div>
+
+        `;
+
+
+        reportCard.appendChild(
+            dynamicSection
+        );
+
+
+        insertMapIntoSection(
+            dynamicSection
+        );
+
+    }
+
+
+    /* =====================================================
+       INSERT MAP UI
+    ===================================================== */
+
+    function insertMapIntoSection(
+        locationSection
+    ) {
+
+        /*
+         * Don't insert twice.
+         */
+
+        if (
+            document.getElementById(
+                LOCATION_PANEL_ID
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        const panel =
+            document.createElement(
+                "div"
+            );
+
+
+        panel.id =
+            LOCATION_PANEL_ID;
+
+
+        panel.innerHTML = `
+
+            <!-- =========================================
+                 LOCATION SEARCH
+            ========================================== -->
+
+            <div class="jansetu-map-header">
+
+                <div>
+
+                    <h3>
+                        Search or select location
+                    </h3>
+
+                    <p>
+                        Search for an address or click
+                        anywhere on the map to place a pin.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 SEARCH BOX
+            ========================================== -->
+
+            <div class="jansetu-map-search">
+
+                <input
+                    type="text"
+                    id="jansetuLocationSearch"
+                    placeholder="Search area, landmark or address..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="jansetuSearchButton"
+                >
+                    🔍 Search
+                </button>
+
+            </div>
+
+
+            <!-- =========================================
+                 MAP
+            ========================================== -->
+
+            <div
+                id="${MAP_ID}"
+                class="jansetu-leaflet-map"
+            ></div>
+
+
+            <!-- =========================================
+                 LOCATION CONTROLS
+            ========================================== -->
+
+            <div class="jansetu-map-controls">
+
+                <button
+                    type="button"
+                    id="jansetuDetectLocation"
+                >
+                    📍 Detect My Location
+                </button>
+
+                <button
+                    type="button"
+                    id="jansetuClearLocation"
+                >
+                    ✕ Clear Pin
+                </button>
+
+            </div>
+
+
+            <!-- =========================================
+                 SELECTED LOCATION
+            ========================================== -->
+
+            <div
+                id="jansetuSelectedLocation"
+                class="jansetu-selected-location"
+            >
+
+                <strong>
+                    📍 Location not selected yet
+                </strong>
+
+                <span>
+                    Search for a location or click on the map.
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 HIDDEN LOCATION DATA
+            ========================================== -->
+
+            <input
+                type="hidden"
+                id="jansetuLatitude"
+            >
+
+            <input
+                type="hidden"
+                id="jansetuLongitude"
+            >
+
+            <input
+                type="hidden"
+                id="jansetuAddress"
+            >
+
+        `;
+
+
+        /*
+         * Insert at the end of location section.
+         */
+
+        locationSection.appendChild(
+            panel
+        );
+
+
+        addJanSetuMapStyles();
+
+        initializeLeafletMap();
+
+        setupLocationEvents();
+
+        restoreSavedLocation();
+
+    }
+
+
+    /* =====================================================
+       MAP STYLES
+       Injected by JS — no CSS file modification needed.
+    ===================================================== */
+
+    function addJanSetuMapStyles() {
+
+        if (
+            document.getElementById(
+                "jansetuMapDynamicStyles"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        const style =
+            document.createElement(
+                "style"
+            );
+
+
+        style.id =
+            "jansetuMapDynamicStyles";
+
+
+        style.textContent = `
+
+            #${LOCATION_PANEL_ID} {
+
+                width: 100%;
+                margin-top: 25px;
+                padding: 22px;
+
+                border-radius: 20px;
+
+                background:
+                    rgba(255,255,255,0.055);
+
+                border:
+                    1px solid
+                    rgba(255,255,255,0.13);
+
+                box-sizing: border-box;
+
+            }
+
+
+            .jansetu-map-header {
+
+                margin-bottom: 18px;
+
+            }
+
+
+            .jansetu-map-header h3 {
+
+                margin: 0 0 6px;
+
+                font-size: 20px;
+
+            }
+
+
+            .jansetu-map-header p {
+
+                margin: 0;
+
+                opacity: 0.75;
+
+                font-size: 14px;
+
+                line-height: 1.5;
+
+            }
+
+
+            .jansetu-map-search {
+
+                display: flex;
+
+                gap: 10px;
+
+                width: 100%;
+
+                margin-bottom: 15px;
+
+            }
+
+
+            .jansetu-map-search input {
+
+                flex: 1;
+
+                min-width: 0;
+
+                height: 48px;
+
+                padding: 0 15px;
+
+                border-radius: 12px;
+
+                border:
+                    1px solid
+                    rgba(255,255,255,0.16);
+
+                background:
+                    rgba(0,0,0,0.14);
+
+                color: white;
+
+                outline: none;
+
+                font-size: 14px;
+
+                box-sizing: border-box;
+
+            }
+
+
+            .jansetu-map-search input:focus {
+
+                border-color:
+                    rgba(0,210,255,0.7);
+
+                box-shadow:
+                    0 0 0 3px
+                    rgba(0,210,255,0.08);
+
+            }
+
+
+            .jansetu-map-search input::placeholder {
+
+                color:
+                    rgba(255,255,255,0.58);
+
+            }
+
+
+            .jansetu-map-search button {
+
+                border: none;
+
+                border-radius: 12px;
+
+                padding: 0 20px;
+
+                cursor: pointer;
+
+                font-weight: 600;
+
+                background:
+                    rgba(255,255,255,0.92);
+
+                color:
+                    #0759a8;
+
+                transition:
+                    0.2s ease;
+
+            }
+
+
+            .jansetu-map-search button:hover {
+
+                transform:
+                    translateY(-1px);
+
+            }
+
+
+            .jansetu-map-search button:disabled {
+
+                opacity: 0.6;
+
+                cursor: wait;
+
+            }
+
+
+            #${MAP_ID} {
+
+                width: 100%;
+
+                height: 390px;
+
+                border-radius: 17px;
+
+                overflow: hidden;
+
+                border:
+                    1px solid
+                    rgba(255,255,255,0.12);
+
+                z-index: 1;
+
+            }
+
+
+            .jansetu-map-controls {
+
+                display: flex;
+
+                gap: 10px;
+
+                margin-top: 14px;
+
+                flex-wrap: wrap;
+
+            }
+
+
+            .jansetu-map-controls button {
+
+                border: none;
+
+                border-radius: 11px;
+
+                padding: 12px 16px;
+
+                cursor: pointer;
+
+                font-weight: 600;
+
+                background:
+                    rgba(255,255,255,0.9);
+
+                color:
+                    #0759a8;
+
+            }
+
+
+            #jansetuClearLocation {
+
+                background:
+                    rgba(255,255,255,0.10);
+
+                color: white;
+
+                border:
+                    1px solid
+                    rgba(255,255,255,0.14);
+
+            }
+
+
+            .jansetu-selected-location {
+
+                display: flex;
+
+                flex-direction: column;
+
+                gap: 5px;
+
+                margin-top: 15px;
+
+                padding: 15px;
+
+                border-radius: 13px;
+
+                background:
+                    rgba(0,190,255,0.10);
+
+                border:
+                    1px solid
+                    rgba(0,210,255,0.18);
+
+                line-height: 1.5;
+
+            }
+
+
+            .jansetu-selected-location span {
+
+                font-size: 13px;
+
+                opacity: 0.78;
+
+            }
+
+
+            @media (max-width: 650px) {
+
+                #${LOCATION_PANEL_ID} {
+
+                    padding: 15px;
+
+                    border-radius: 16px;
+
+                }
+
+
+                .jansetu-map-search {
+
+                    flex-direction: column;
+
+                }
+
+
+                .jansetu-map-search button {
+
+                    height: 46px;
+
+                }
+
+
+                #${MAP_ID} {
+
+                    height: 300px;
+
+                }
+
+            }
+
+        `;
+
+
+        document.head.appendChild(
+            style
+        );
+
+    }
+
+
+    /* =====================================================
+       INITIALIZE LEAFLET
+    ===================================================== */
+
+    function initializeLeafletMap() {
+
+        const mapElement =
+            document.getElementById(
+                MAP_ID
+            );
+
+
+        if (!mapElement) {
+
+            return;
+
+        }
+
+
+        jansetuMap =
+            L.map(
+                MAP_ID,
+                {
+                    zoomControl: true
+                }
+            ).setView(
+                [
+                    DEFAULT_LAT,
+                    DEFAULT_LNG
+                ],
+                DEFAULT_ZOOM
+            );
+
+
+        /*
+         * OpenStreetMap tiles
+         */
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+
+                maxZoom: 19,
+
+                attribution:
+                    '&copy; OpenStreetMap contributors'
+
+            }
+        ).addTo(
+            jansetuMap
+        );
+
+
+        /*
+         * Click anywhere on map.
+         */
+
+        jansetuMap.on(
+            "click",
+            function (event) {
+
+                const lat =
+                    event.latlng.lat;
+
+                const lng =
+                    event.latlng.lng;
+
+
+                setLocation(
+                    lat,
+                    lng,
+                    "Getting address..."
+                );
+
+
+                reverseGeocode(
+                    lat,
+                    lng
+                );
+
+            }
+        );
+
+
+        /*
+         * Fix Leaflet rendering if the
+         * section was initially hidden.
+         */
+
+        setTimeout(
+            function () {
+
+                if (jansetuMap) {
+
+                    jansetuMap.invalidateSize();
+
+                }
+
+            },
+            300
+        );
+
+    }
+
+
+    /* =====================================================
+       EVENTS
+    ===================================================== */
+
+    function setupLocationEvents() {
+
+        const searchInput =
+            document.getElementById(
+                "jansetuLocationSearch"
+            );
+
+        const searchButton =
+            document.getElementById(
+                "jansetuSearchButton"
+            );
+
+        const detectButton =
+            document.getElementById(
+                "jansetuDetectLocation"
+            );
+
+        const clearButton =
+            document.getElementById(
+                "jansetuClearLocation"
+            );
+
+
+        /* SEARCH */
+
+        if (searchButton) {
+
+            searchButton.addEventListener(
+                "click",
+                searchLocation
+            );
+
+        }
+
+
+        /* ENTER KEY */
+
+        if (searchInput) {
+
+            searchInput.addEventListener(
+                "keydown",
+                function (event) {
+
+                    if (
+                        event.key ===
+                        "Enter"
+                    ) {
+
+                        event.preventDefault();
+
+                        searchLocation();
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* GPS */
+
+        if (detectButton) {
+
+            detectButton.addEventListener(
+                "click",
+                detectCurrentLocation
+            );
+
+        }
+
+
+        /* CLEAR */
+
+        if (clearButton) {
+
+            clearButton.addEventListener(
+                "click",
+                clearLocation
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       SEARCH LOCATION
+    ===================================================== */
+
+    async function searchLocation() {
+
+        const input =
+            document.getElementById(
+                "jansetuLocationSearch"
+            );
+
+        const button =
+            document.getElementById(
+                "jansetuSearchButton"
+            );
+
+
+        if (!input) {
+
+            return;
+
+        }
+
+
+        const query =
+            input.value.trim();
+
+
+        if (!query) {
+
+            alert(
+                "Please enter an area, landmark or address."
+            );
+
+            input.focus();
+
+            return;
+
+        }
+
+
+        if (button) {
+
+            button.disabled = true;
+
+            button.textContent =
+                "Searching...";
+
+        }
+
+
+        try {
+
+            const url =
+                "https://nominatim.openstreetmap.org/search?" +
+                new URLSearchParams({
+
+                    q: query,
+
+                    format: "json",
+
+                    addressdetails: "1",
+
+                    limit: "1"
+
+                });
+
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        headers: {
+                            "Accept":
+                                "application/json"
+                        }
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Search request failed."
+                );
+
+            }
+
+
+            const results =
+                await response.json();
+
+
+            if (
+                !results ||
+                results.length === 0
+            ) {
+
+                alert(
+                    "Location not found. Try a more specific address."
+                );
 
                 return;
 
             }
 
 
-            updateVoiceLanguage();
+            const result =
+                results[0];
 
 
-            try {
+            const lat =
+                parseFloat(
+                    result.lat
+                );
 
-                recognition.start();
+            const lng =
+                parseFloat(
+                    result.lon
+                );
 
-            } catch (error) {
 
-                console.log(error);
+            const address =
+                result.display_name ||
+                query;
+
+
+            setLocation(
+                lat,
+                lng,
+                address
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "JanSetu location search error:",
+                error
+            );
+
+
+            alert(
+                "Unable to search this location. Please try again."
+            );
+
+        } finally {
+
+            if (button) {
+
+                button.disabled = false;
+
+                button.textContent =
+                    "🔍 Search";
 
             }
 
         }
-    );
 
-} else {
+    }
 
-    voiceButton.addEventListener(
-        "click",
-        function () {
+
+    /* =====================================================
+       SET LOCATION
+    ===================================================== */
+
+    function setLocation(
+        latitude,
+        longitude,
+        address
+    ) {
+
+        if (!jansetuMap) {
+
+            return;
+
+        }
+
+
+        latitude =
+            Number(latitude);
+
+        longitude =
+            Number(longitude);
+
+
+        /*
+         * Remove old marker.
+         */
+
+        if (jansetuMarker) {
+
+            jansetuMap.removeLayer(
+                jansetuMarker
+            );
+
+        }
+
+
+        /*
+         * Create draggable marker.
+         */
+
+        jansetuMarker =
+            L.marker(
+                [
+                    latitude,
+                    longitude
+                ],
+                {
+                    draggable: true
+                }
+            ).addTo(
+                jansetuMap
+            );
+
+
+        /*
+         * Popup.
+         */
+
+        jansetuMarker.bindPopup(
+            `
+                <strong>
+                    JanSetu Complaint Location
+                </strong>
+                <br>
+                ${escapeHTML(address)}
+            `
+        ).openPopup();
+
+
+        /*
+         * Zoom to selected location.
+         */
+
+        jansetuMap.setView(
+            [
+                latitude,
+                longitude
+            ],
+            16,
+            {
+                animate: true
+            }
+        );
+
+
+        /*
+         * Save coordinates.
+         */
+
+        saveLocation(
+            latitude,
+            longitude,
+            address
+        );
+
+
+        /*
+         * Update UI.
+         */
+
+        updateLocationDisplay(
+            latitude,
+            longitude,
+            address
+        );
+
+
+        /*
+         * Marker drag.
+         */
+
+        jansetuMarker.on(
+            "dragend",
+            async function () {
+
+                const position =
+                    jansetuMarker.getLatLng();
+
+
+                const newLat =
+                    position.lat;
+
+                const newLng =
+                    position.lng;
+
+
+                updateLocationDisplay(
+                    newLat,
+                    newLng,
+                    "Getting address..."
+                );
+
+
+                await reverseGeocode(
+                    newLat,
+                    newLng
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       GPS LOCATION
+    ===================================================== */
+
+    function detectCurrentLocation() {
+
+        if (
+            !navigator.geolocation
+        ) {
 
             alert(
-                "Voice input is not supported in this browser. Please use Chrome or Microsoft Edge."
+                "Geolocation is not supported by your browser."
+            );
+
+            return;
+
+        }
+
+
+        const button =
+            document.getElementById(
+                "jansetuDetectLocation"
+            );
+
+
+        if (button) {
+
+            button.disabled = true;
+
+            button.textContent =
+                "📍 Detecting...";
+
+        }
+
+
+        navigator.geolocation.getCurrentPosition(
+
+            async function (position) {
+
+                const lat =
+                    position.coords.latitude;
+
+                const lng =
+                    position.coords.longitude;
+
+
+                setLocation(
+                    lat,
+                    lng,
+                    "Current location"
+                );
+
+
+                await reverseGeocode(
+                    lat,
+                    lng
+                );
+
+
+                if (button) {
+
+                    button.disabled = false;
+
+                    button.textContent =
+                        "📍 Detect My Location";
+
+                }
+
+            },
+
+
+            function (error) {
+
+                console.error(
+                    "Geolocation error:",
+                    error
+                );
+
+
+                let message =
+                    "Unable to detect your location.";
+
+
+                if (
+                    error.code ===
+                    error.PERMISSION_DENIED
+                ) {
+
+                    message =
+                        "Location permission was denied. Please allow location access in your browser.";
+
+                }
+
+                else if (
+                    error.code ===
+                    error.POSITION_UNAVAILABLE
+                ) {
+
+                    message =
+                        "Your location is currently unavailable.";
+
+                }
+
+                else if (
+                    error.code ===
+                    error.TIMEOUT
+                ) {
+
+                    message =
+                        "Location request timed out.";
+
+                }
+
+
+                alert(message);
+
+
+                if (button) {
+
+                    button.disabled = false;
+
+                    button.textContent =
+                        "📍 Detect My Location";
+
+                }
+
+            },
+
+            {
+                enableHighAccuracy: true,
+
+                timeout: 10000,
+
+                maximumAge: 0
+
+            }
+
+        );
+
+    }
+
+
+    /* =====================================================
+       REVERSE GEOCODING
+       Coordinates → Address
+    ===================================================== */
+
+    async function reverseGeocode(
+        latitude,
+        longitude
+    ) {
+
+        try {
+
+            const url =
+                "https://nominatim.openstreetmap.org/reverse?" +
+                new URLSearchParams({
+
+                    lat: latitude,
+
+                    lon: longitude,
+
+                    format: "json",
+
+                    zoom: 18,
+
+                    addressdetails: "1"
+
+                });
+
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        headers: {
+                            "Accept":
+                                "application/json"
+                        }
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Reverse geocoding failed."
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            const address =
+                data.display_name ||
+                "Selected location";
+
+
+            /*
+             * Update popup.
+             */
+
+            if (jansetuMarker) {
+
+                jansetuMarker.setPopupContent(
+                    `
+                        <strong>
+                            JanSetu Complaint Location
+                        </strong>
+                        <br>
+                        ${escapeHTML(address)}
+                    `
+                );
+
+            }
+
+
+            /*
+             * Save.
+             */
+
+            saveLocation(
+                latitude,
+                longitude,
+                address
+            );
+
+
+            /*
+             * Update UI.
+             */
+
+            updateLocationDisplay(
+                latitude,
+                longitude,
+                address
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "Reverse geocoding error:",
+                error
+            );
+
+
+            /*
+             * Even if address lookup fails,
+             * coordinates remain saved.
+             */
+
+            saveLocation(
+                latitude,
+                longitude,
+                "Selected map location"
+            );
+
+
+            updateLocationDisplay(
+                latitude,
+                longitude,
+                "Selected map location"
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       DISPLAY LOCATION
+    ===================================================== */
+
+    function updateLocationDisplay(
+        latitude,
+        longitude,
+        address
+    ) {
+
+        const display =
+            document.getElementById(
+                "jansetuSelectedLocation"
+            );
+
+
+        if (!display) {
+
+            return;
+
+        }
+
+
+        display.innerHTML = `
+
+            <strong>
+                📍 Selected Location
+            </strong>
+
+            <span>
+                ${escapeHTML(address)}
+            </span>
+
+            <span>
+                Latitude:
+                ${Number(latitude).toFixed(6)}
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                Longitude:
+                ${Number(longitude).toFixed(6)}
+            </span>
+
+        `;
+
+    }
+
+
+    /* =====================================================
+       SAVE LOCATION
+    ===================================================== */
+
+    function saveLocation(
+        latitude,
+        longitude,
+        address
+    ) {
+
+        /*
+         * Individual values.
+         */
+
+        localStorage.setItem(
+            "jansetuLatitude",
+            latitude
+        );
+
+
+        localStorage.setItem(
+            "jansetuLongitude",
+            longitude
+        );
+
+
+        localStorage.setItem(
+            "jansetuAddress",
+            address
+        );
+
+
+        /*
+         * Complete location object.
+         */
+
+        const locationData = {
+
+            latitude:
+                Number(latitude),
+
+            longitude:
+                Number(longitude),
+
+            address:
+                address,
+
+            savedAt:
+                new Date().toISOString()
+
+        };
+
+
+        localStorage.setItem(
+            "jansetuLocation",
+            JSON.stringify(
+                locationData
+            )
+        );
+
+
+        /*
+         * Hidden inputs.
+         */
+
+        const latitudeInput =
+            document.getElementById(
+                "jansetuLatitude"
+            );
+
+        const longitudeInput =
+            document.getElementById(
+                "jansetuLongitude"
+            );
+
+        const addressInput =
+            document.getElementById(
+                "jansetuAddress"
+            );
+
+
+        if (latitudeInput) {
+
+            latitudeInput.value =
+                latitude;
+
+        }
+
+
+        if (longitudeInput) {
+
+            longitudeInput.value =
+                longitude;
+
+        }
+
+
+        if (addressInput) {
+
+            addressInput.value =
+                address;
+
+        }
+
+
+        console.log(
+            "JanSetu location saved:",
+            locationData
+        );
+
+    }
+
+
+    /* =====================================================
+       RESTORE LOCATION
+    ===================================================== */
+
+    function restoreSavedLocation() {
+
+        const saved =
+            localStorage.getItem(
+                "jansetuLocation"
+            );
+
+
+        if (!saved) {
+
+            return;
+
+        }
+
+
+        try {
+
+            const location =
+                JSON.parse(saved);
+
+
+            if (
+                location.latitude &&
+                location.longitude
+            ) {
+
+                setLocation(
+                    location.latitude,
+                    location.longitude,
+                    location.address ||
+                    "Saved location"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "Saved location could not be restored."
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CLEAR LOCATION
+    ===================================================== */
+
+    function clearLocation() {
+
+        if (jansetuMarker) {
+
+            jansetuMap.removeLayer(
+                jansetuMarker
+            );
+
+            jansetuMarker = null;
+
+        }
+
+
+        localStorage.removeItem(
+            "jansetuLatitude"
+        );
+
+        localStorage.removeItem(
+            "jansetuLongitude"
+        );
+
+        localStorage.removeItem(
+            "jansetuAddress"
+        );
+
+        localStorage.removeItem(
+            "jansetuLocation"
+        );
+
+
+        const display =
+            document.getElementById(
+                "jansetuSelectedLocation"
+            );
+
+
+        if (display) {
+
+            display.innerHTML = `
+
+                <strong>
+                    📍 Location not selected yet
+                </strong>
+
+                <span>
+                    Search for a location or click
+                    on the map.
+                </span>
+
+            `;
+
+        }
+
+
+        const latitudeInput =
+            document.getElementById(
+                "jansetuLatitude"
+            );
+
+        const longitudeInput =
+            document.getElementById(
+                "jansetuLongitude"
+            );
+
+        const addressInput =
+            document.getElementById(
+                "jansetuAddress"
+            );
+
+
+        if (latitudeInput) {
+
+            latitudeInput.value = "";
+
+        }
+
+
+        if (longitudeInput) {
+
+            longitudeInput.value = "";
+
+        }
+
+
+        if (addressInput) {
+
+            addressInput.value = "";
+
+        }
+
+    }
+
+
+    /* =====================================================
+       ESCAPE HTML
+    ===================================================== */
+
+    function escapeHTML(value) {
+
+        return String(value)
+
+            .replace(
+                /&/g,
+                "&amp;"
+            )
+
+            .replace(
+                /</g,
+                "&lt;"
+            )
+
+            .replace(
+                />/g,
+                "&gt;"
+            )
+
+            .replace(
+                /"/g,
+                "&quot;"
+            )
+
+            .replace(
+                /'/g,
+                "&#039;"
+            );
+
+    }
+
+
+    /* =====================================================
+       START
+    ===================================================== */
+
+    if (
+        document.readyState ===
+        "loading"
+    ) {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initJanSetuLocationMap
+        );
+
+    } else {
+
+        initJanSetuLocationMap();
+
+    }
+
+
+    /* =====================================================
+       HANDLE SINGLE-PAGE WORKFLOW
+       
+       If your Location section is initially hidden
+       and becomes visible later, this will initialize
+       the map automatically.
+    ===================================================== */
+
+    const observer =
+        new MutationObserver(
+            function () {
+
+                if (
+                    !document.getElementById(
+                        LOCATION_PANEL_ID
+                    )
+                ) {
+
+                    const locationSection =
+                        findLocationSection();
+
+
+                    if (locationSection) {
+
+                        createLocationInterface();
+
+                    }
+
+                }
+
+
+                /*
+                 * Leaflet needs invalidateSize when
+                 * its container changes from hidden
+                 * to visible.
+                 */
+
+                if (jansetuMap) {
+
+                    setTimeout(
+                        function () {
+
+                            jansetuMap.invalidateSize();
+
+                        },
+                        150
+                    );
+
+                }
+
+            }
+        );
+
+
+    observer.observe(
+        document.body,
+        {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: [
+                "class",
+                "style"
+            ]
+        }
+    );
+
+
+})();
+
+/* =========================================================
+   JANSETU MAP VISIBILITY CONTROL
+   Map is visible ONLY during Location step
+========================================================= */
+
+(function () {
+    "use strict";
+
+    const MAP_PANEL_ID = "jansetuLocationMapPanel";
+
+    function getCurrentStep() {
+
+        /*
+         * Try to detect the active workflow step
+         */
+
+        const activeStep =
+            document.querySelector(
+                '.step.active, .progress-step.active, .step-item.active, [data-step].active'
+            );
+
+        if (activeStep) {
+
+            const text =
+                activeStep.textContent
+                    .trim()
+                    .toLowerCase();
+
+            if (text.includes("location")) {
+                return "location";
+            }
+
+            if (text.includes("ai")) {
+                return "ai";
+            }
+
+            if (text.includes("evidence")) {
+                return "evidence";
+            }
+
+            if (text.includes("review")) {
+                return "review";
+            }
+
+            if (text.includes("describe")) {
+                return "describe";
+            }
+        }
+
+
+        /*
+         * Look for visible section headings
+         */
+
+        const sections =
+            document.querySelectorAll(
+                "section, .report-section, .form-section"
+            );
+
+        for (const section of sections) {
+
+            const style =
+                window.getComputedStyle(section);
+
+            const visible =
+                style.display !== "none" &&
+                style.visibility !== "hidden" &&
+                section.offsetParent !== null;
+
+            if (!visible) continue;
+
+            const text =
+                section.textContent
+                    .trim()
+                    .toLowerCase();
+
+            if (
+                text.includes("location") &&
+                (
+                    text.includes("detect my location") ||
+                    text.includes("enter location manually")
+                )
+            ) {
+                return "location";
+            }
+
+            if (
+                text.includes("ai analysis")
+            ) {
+                return "ai";
+            }
+
+            if (
+                text.includes("review")
+            ) {
+                return "review";
+            }
+
+            if (
+                text.includes("evidence")
+            ) {
+                return "evidence";
+            }
+        }
+
+
+        return null;
+    }
+
+
+    function updateMapVisibility() {
+
+        const mapPanel =
+            document.getElementById(
+                MAP_PANEL_ID
+            );
+
+        if (!mapPanel) return;
+
+
+        const currentStep =
+            getCurrentStep();
+
+
+        /*
+         * MAP ONLY EXISTS/VISIBLE ON LOCATION
+         */
+
+        if (currentStep === "location") {
+
+            mapPanel.style.display = "block";
+
+            /*
+             * Leaflet needs this when a hidden map
+             * becomes visible.
+             */
+
+            setTimeout(function () {
+
+                if (
+                    typeof jansetuMap !== "undefined" &&
+                    jansetuMap
+                ) {
+
+                    jansetuMap.invalidateSize();
+
+                }
+
+            }, 200);
+
+        }
+
+        else {
+
+            /*
+             * Hide map for:
+             * Describe
+             * Evidence
+             * AI Analysis
+             * Review
+             */
+
+            mapPanel.style.display = "none";
+
+        }
+    }
+
+
+    /* =====================================================
+       WATCH WORKFLOW CHANGES
+    ===================================================== */
+
+    const visibilityObserver =
+        new MutationObserver(function () {
+
+            updateMapVisibility();
+
+        });
+
+
+    visibilityObserver.observe(
+        document.body,
+        {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: [
+                "class",
+                "style"
+            ]
+        }
+    );
+
+
+    /* =====================================================
+       INITIAL CHECK
+    ===================================================== */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            setTimeout(
+                updateMapVisibility,
+                300
             );
 
         }
     );
 
-}
 
+    /* =====================================================
+       ALSO CHECK WHEN USER CLICKS CONTINUE
+    ===================================================== */
 
-/* =====================================================
-   VOICE LANGUAGE
-===================================================== */
-
-function updateVoiceLanguage() {
-
-    if (!recognition) {
-
-        return;
-
-    }
-
-
-    const languages = {
-
-        en: "en-IN",
-
-        hi: "hi-IN",
-
-        or: "or-IN",
-
-        bn: "bn-IN",
-
-        te: "te-IN",
-
-        ta: "ta-IN",
-
-        mr: "mr-IN",
-
-        gu: "gu-IN",
-
-        kn: "kn-IN",
-
-        ml: "ml-IN",
-
-        pa: "pa-IN"
-
-    };
-
-
-    recognition.lang =
-        languages[currentLanguage] ||
-        "en-IN";
-
-}
-
-
-/* =====================================================
-   RESTORE PREVIOUS REPORT
-===================================================== */
-
-const previousReport =
-    localStorage.getItem(
-        "jansetuReport"
-    );
-
-
-if (previousReport) {
-
-    try {
-
-        const report =
-            JSON.parse(previousReport);
-
-
-        /* Restore description */
-
-        if (report.description) {
-
-            description.value =
-                report.description;
-
-            characterCount.textContent =
-                report.description.length;
-
-        }
-
-
-        /* Restore category */
-
-        if (report.category) {
-
-            selectedCategory =
-                report.category;
-
-
-            const category =
-                document.querySelector(
-                    `[data-category="${report.category}"]`
-                );
-
-
-            if (category) {
-
-                category.classList.add(
-                    "selected"
-                );
-
-            }
-
-        }
-
-
-        validateForm();
-
-    } catch (error) {
-
-        console.log(
-            "Previous report could not be restored."
-        );
-
-    }
-
-}
-
-
-/* =====================================================
-   KEYBOARD SUPPORT
-===================================================== */
-
-categoryCards.forEach(card => {
-
-    card.addEventListener(
-        "keydown",
+    document.addEventListener(
+        "click",
         function (event) {
 
-            if (
-                event.key === "Enter" ||
-                event.key === " "
-            ) {
+            const button =
+                event.target.closest(
+                    "#continueButton, #continueBtn, #continueButtonLocation, .continue-btn"
+                );
 
-                event.preventDefault();
 
-                this.click();
+            if (!button) return;
 
-            }
+
+            /*
+             * Give your existing workflow JS time
+             * to change the active section.
+             */
+
+            setTimeout(
+                updateMapVisibility,
+                100
+            );
+
+
+            setTimeout(
+                updateMapVisibility,
+                400
+            );
 
         }
     );
 
-});
+
+})();
+
+/* =====================================================
+   GO TO CITIZEN DASHBOARD
+===================================================== */
+
+document.addEventListener("dashboardButton").addEventListener("click",() =>{ window.location.href = "citizendashboard.html";});
+
+   
+       
